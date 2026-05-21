@@ -1,39 +1,59 @@
-1. entity_definitions.py
-Add these keys to ENTITY_KEYS_EN:
+Below are the changes in one go. I use short `#` comments only.
 
+## 1. `entity_definitions.py`
+
+Add these keys to `ENTITY_KEYS_EN`:
+
+```python
     "Changed Contract Tables",
     "Finance Clause Reference",
     "Description Clause Reference",
     "Table Patch Plan",
-Add these keys to EMAIL_CHANGE_KEYS_EN:
+```
 
+Add these keys to `EMAIL_CHANGE_KEYS_EN`:
+
+```python
     "Changed Contract Tables",
     "Finance Clause Reference",
     "Description Clause Reference",
     "Table Patch Plan",
-Add these keys to ENTITY_KEYS_NL:
+```
 
+Add these keys to `ENTITY_KEYS_NL`:
+
+```python
     "Gewijzigde Contracttabellen",
     "Financieel Artikelnummer",
     "Omschrijving Artikelnummer",
     "Tabel Wijzigingsplan",
-Add these keys to EMAIL_CHANGE_KEYS_NL:
+```
 
+Add these keys to `EMAIL_CHANGE_KEYS_NL`:
+
+```python
     "Gewijzigde Contracttabellen",
     "Financieel Artikelnummer",
     "Omschrijving Artikelnummer",
     "Tabel Wijzigingsplan",
-2. merge.py
-Add to EMAIL_ALLOWED_EN:
+```
 
+## 2. `merge.py`
+
+Add to `EMAIL_ALLOWED_EN`:
+
+```python
     "Schedule Finance Changed",
     "Changed Contract Tables",
     "Finance Clause Reference",
     "Description Clause Reference",
     "Table Patch Plan",
     "Change Plan",
-Add to EMAIL_ALLOWED_NL:
+```
 
+Add to `EMAIL_ALLOWED_NL`:
+
+```python
     "Bijlage Financieel Gewijzigd",
     "Bijlage Diensten Gewijzigd",
     "Gewijzigde Contracttabellen",
@@ -41,9 +61,13 @@ Add to EMAIL_ALLOWED_NL:
     "Omschrijving Artikelnummer",
     "Tabel Wijzigingsplan",
     "Wijzigingsplan",
-3. prompts.py
+```
+
+## 3. `prompts.py`
+
 Add this block anywhere near the other prompt blocks:
 
+```python
 TABLE_PATCH_BLOCK = """
 # table patch
 
@@ -83,15 +107,22 @@ Rules:
 - Do not invent missing values.
 - Also fill the finance/description clause reference when known.
 """
-In build_email_prompt(), add it to the returned prompt:
+```
 
+In `build_email_prompt()`, add it to the returned prompt:
+
+```python
         + change_plan_block
         + TABLE_PATCH_BLOCK
         + build_input_structure_block()
         + build_task_block(template_text)
-4. extractor.py
-Add this helper inside extract_entities() near your other local helpers, or as a class/static helper:
+```
 
+## 4. `extractor.py`
+
+Add this helper inside `extract_entities()` near your other local helpers, or as a class/static helper:
+
+```python
         def _extract_clause_ref(text: str, heading_words: list[str]) -> str:
             lines = (text or "").splitlines()
             current_main = ""
@@ -114,11 +145,17 @@ Add this helper inside extract_entities() near your other local helpers, or as a
                         return current_main
 
             return ""
+```
+
 After this line:
 
+```python
         final_json = merge_entities(baseline, email_data, output_lang)
+```
+
 add:
 
+```python
         finance_ref = _extract_clause_ref(
             contract_text,
             ["finances", "finance", "fees", "budget", "pricing", "financiën", "tarieven", "vergoeding"]
@@ -161,12 +198,19 @@ add:
                 or email_data.get("Tabel Wijzigingsplan")
                 or {}
             )
-5. template_renderer.py
+```
+
+## 5. `template_renderer.py`
+
 Add import:
 
+```python
 import json
-Add these helpers before _build_wijzigingen_section_lines():
+```
 
+Add these helpers before `_build_wijzigingen_section_lines()`:
+
+```python
 def _get_table_patch(data: dict, lang: str) -> dict:
     raw = data.get("Table Patch Plan") if lang == "en" else data.get("Tabel Wijzigingsplan")
 
@@ -185,8 +229,11 @@ def _table_patch_has_rows(plan: dict, lang: str) -> bool:
     rows = plan.get("rows") or []
 
     return str(flag).strip().lower() in {"yes", "ja"} and bool(headers) and bool(rows)
-Inside _build_wijzigingen_section_lines(), in the EN section, after budget = ... add:
+```
 
+Inside `_build_wijzigingen_section_lines()`, in the EN section, after `budget = ...` add:
+
+```python
         table_plan = _get_table_patch(data, "en")
 
         if _table_patch_has_rows(table_plan, "en"):
@@ -206,21 +253,30 @@ Inside _build_wijzigingen_section_lines(), in the EN section, after budget = ...
 
             lines.append(f"2.{current_number}. {intro}")
             current_number += 1
+```
+
 In the same EN section, replace:
 
+```python
         if ext_years and end_date:
             lines.append(
                 f"2.{current_number}. The term of the Agreement will be extended with {ext_years} years and will therefore end on {end_date}."
             )
+```
+
 with:
 
+```python
         if ext_years and end_date:
             unit = "year" if ext_years.strip() == "1" else "years"
             lines.append(
                 f"2.{current_number}. The term of the Agreement will be extended with {ext_years} {unit} and will therefore end on {end_date}."
             )
-Inside _build_wijzigingen_section_lines(), in the NL section, after has_inline_finance_table = ... add:
+```
 
+Inside `_build_wijzigingen_section_lines()`, in the NL section, after `has_inline_finance_table = ...` add:
+
+```python
     table_plan = _get_table_patch(data, "nl")
 
     if _table_patch_has_rows(table_plan, "nl"):
@@ -240,19 +296,28 @@ Inside _build_wijzigingen_section_lines(), in the NL section, after has_inline_f
 
         lines.append(f"2.{current_number}. {intro}")
         current_number += 1
-Inside _apply_wijzigingen_section(), after:
+```
 
+Inside `_apply_wijzigingen_section()`, after:
+
+```python
     inline_headers, inline_rows = _extract_inline_finance_table(data, lang)
+```
+
 add:
 
+```python
     table_plan = _get_table_patch(data, lang)
     table_patch_inserted = False
 
     if _table_patch_has_rows(table_plan, lang):
         inline_headers = table_plan.get("headers") or []
         inline_rows = table_plan.get("rows") or []
-Replace the finance_clause_idx detection block with this:
+```
 
+Replace the `finance_clause_idx` detection block with this:
+
+```python
     finance_clause_idx = None
 
     for i, line in enumerate(new_lines):
@@ -265,16 +330,22 @@ Replace the finance_clause_idx detection block with this:
         ):
             finance_clause_idx = i
             break
+```
+
 Replace this condition:
 
+```python
             if (
                 inline_headers and inline_rows
                 and not finance_table_inserted
                 and finance_clause_idx is not None
                 and idx == finance_clause_idx
             ):
+```
+
 with:
 
+```python
             if (
                 inline_headers and inline_rows
                 and not finance_table_inserted
@@ -282,12 +353,18 @@ with:
                 and finance_clause_idx is not None
                 and idx == finance_clause_idx
             ):
+```
+
 Then right after:
 
+```python
                 _insert_table_after_paragraph(target_para, inline_headers, inline_rows)
                 finance_table_inserted = True
+```
+
 add:
 
+```python
                 table_patch_inserted = True
 
                 notes_key = "notes_after_table" if lang == "en" else "notities_na_tabel"
@@ -298,3 +375,6 @@ add:
                     apply_calibri_style_to_paragraph(p_note)
                     _normalize_paragraph_text(p_note)
                     target_para = p_note
+```
+
+That is the whole paste set.
