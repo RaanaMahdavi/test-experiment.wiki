@@ -1,97 +1,35 @@
-Put these exact debug prints in these places.
-
-**1. `extractor.py`**
-
-Inside `extract_entities()`.
-
-Find this part:
-
-```python
-email_data = fut_email.result()
-amend_data = amend_data or {}
-contract_data = contract_data or {}
-email_data = email_data or {}
-```
-
-Directly after it, add:
-
-```python
-print("[DEBUG email Table Patch Plan]", email_data.get("Table Patch Plan"))
-print("[DEBUG email Tabel Wijzigingsplan]", email_data.get("Tabel Wijzigingsplan"))
-print("[DEBUG email Budget Increase Amount]", email_data.get("Budget Increase Amount"))
-print("[DEBUG email Budgetverhoging Bedrag]", email_data.get("Budgetverhoging Bedrag"))
-print("[DEBUG email Schedule Finance Changed]", email_data.get("Schedule Finance Changed"))
-print("[DEBUG email Schedule Services Changed]", email_data.get("Schedule Services Changed"))
-print("[DEBUG email Bijlage Financieel Gewijzigd]", email_data.get("Bijlage Financieel Gewijzigd"))
-print("[DEBUG email Bijlage Diensten Gewijzigd]", email_data.get("Bijlage Diensten Gewijzigd"))
-```
-
-Then find this line:
-
-```python
-lines = _build_wijzigingen_section_lines(final_json)
-```
-
-Directly before it, add:
-
-```python
-print("[DEBUG final Table Patch Plan]", final_json.get("Table Patch Plan"))
-print("[DEBUG final Tabel Wijzigingsplan]", final_json.get("Tabel Wijzigingsplan"))
-print("[DEBUG final Description Clause Reference]", final_json.get("Description Clause Reference"))
-print("[DEBUG final Finance Clause Reference]", final_json.get("Finance Clause Reference"))
-print("[DEBUG final Omschrijving Artikelnummer]", final_json.get("Omschrijving Artikelnummer"))
-print("[DEBUG final Financieel Artikelnummer]", final_json.get("Financieel Artikelnummer"))
-print("[DEBUG final Budget Increase Amount]", final_json.get("Budget Increase Amount"))
-print("[DEBUG final Budgetverhoging Bedrag]", final_json.get("Budgetverhoging Bedrag"))
-print("[DEBUG final Extension Years]", final_json.get("Extension Years"))
-print("[DEBUG final Verlengingsjaren]", final_json.get("Verlengingsjaren"))
-print("[DEBUG final New End Date]", final_json.get("New End Date"))
-print("[DEBUG final Nieuwe Einddatum]", final_json.get("Nieuwe Einddatum"))
-```
-
-There may be another `lines = _build_wijzigingen_section_lines(final_json)` later inside the annex section. Put the same block before the **first one** for now.
-
-**2. `template_renderer.py`**
-
-Inside:
-
-```python
-def _apply_wijzigingen_section(doc: Document, data: Dict[str, Optional[str]]) -> None:
-```
-
-Find this line:
-
-```python
-new_lines = _build_wijzigingen_section_lines(data)
-```
-
-Directly after it, add:
-
-```python
-print("[DEBUG renderer lang]", (data.get("_lang") or "nl").lower())
-print("[DEBUG renderer new_lines]", new_lines)
-print("[DEBUG renderer Table Patch Plan]", data.get("Table Patch Plan"))
-print("[DEBUG renderer Tabel Wijzigingsplan]", data.get("Tabel Wijzigingsplan"))
-```
-
-Then find this line:
-
-```python
-table_plan = _get_table_patch(data, lang)
-```
-
-Directly after it, add:
-
-```python
-print("[DEBUG renderer parsed table_plan]", table_plan)
-print("[DEBUG renderer table_patch_has_rows]", _table_patch_has_rows(table_plan, lang))
-```
-
-Run once, then check the logs. The important lines are:
-
-```text
-[DEBUG email Table Patch Plan]
-[DEBUG final Table Patch Plan]
-[DEBUG renderer new_lines]
-[DEBUG renderer table_patch_has_rows]
-```
+3:29:35 Reading file: aea4534321af4183813699d8bebc82f9.pdf
+13:29:35 Extracted text from aea4534321af4183813699d8bebc82f9.pdf (6426 chars)
+13:29:35 Reading file: 4bb7fb9a7b4a47b0823f59d9bd9359ad.msg
+13:29:35 Extracted text from 4bb7fb9a7b4a47b0823f59d9bd9359ad.msg (178564 chars)
+13:29:35 Separated into 1 contract sections and 1 email sections.
+ AzureOpenAI will use custom CA cert: /var/folders/kh/v6qd84zx4bq0836f16x1m1d40000gn/T/combined-ca-bundle-local.pem
+[DEBUG email Table Patch Plan] {}
+[DEBUG email Tabel Wijzigingsplan] None
+[DEBUG email Budget Increase Amount] 
+[DEBUG email Budgetverhoging Bedrag] None
+[DEBUG email Schedule Finance Changed] 
+[DEBUG email Schedule Services Changed] The engagement is extended from 01-03-2025 to 01-03-2026.
+[DEBUG email Bijlage Financieel Gewijzigd] None
+[DEBUG email Bijlage Diensten Gewijzigd] None
+[DEBUG final Table Patch Plan] {}
+[DEBUG final Tabel Wijzigingsplan] None
+[DEBUG final Description Clause Reference] 1
+[DEBUG final Finance Clause Reference] 2
+[DEBUG final Omschrijving Artikelnummer] None
+[DEBUG final Financieel Artikelnummer] None
+[DEBUG final Budget Increase Amount] 
+[DEBUG final Budgetverhoging Bedrag] None
+[DEBUG final Extension Years] 1
+[DEBUG final Verlengingsjaren] None
+[DEBUG final New End Date] 01-03-2027
+[DEBUG final Nieuwe Einddatum] None
+[DEBUG renderer lang] en
+[DEBUG renderer new_lines] ['2.2. The term of the Agreement will be extended with 1 year and will therefore end on 01-03-2027.']
+[DEBUG renderer Table Patch Plan] {}
+[DEBUG renderer Tabel Wijzigingsplan] None
+[DEBUG renderer parsed table_plan] {}
+[DEBUG renderer table_patch_has_rows] False
+[RENDER DEBUG] finance_clause_idx: None
+[RENDER DEBUG] inline_headers: []
+[RENDER DEBUG] inline_rows: []
