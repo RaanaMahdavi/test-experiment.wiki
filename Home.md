@@ -1,160 +1,222 @@
-Yes. Make these exact changes in `template_renderer.py`.
+Do these changes in this order.
 
-**1. Replace This Block In `_apply_wijzigingen_section()`**
+**1. `file_reader.py` import**
 
-Find:
+At the top, near the other imports, add:
 
 ```python
-if _table_patch_has_rows(table_plan, lang):
-    inline_headers = table_plan.get("headers") or []
-    inline_rows = table_plan.get("rows") or []
+try:
+    import pdfplumber
+except Exception:
+    pdfplumber = None
 ```
 
-Replace with:
+**2. `file_reader.py` replace `_extract_pdf`**
+
+Replace your whole `_extract_pdf` function with:
 
 ```python
-if _table_patch_has_rows(table_plan, lang):
-    inline_headers = [str(h or "") for h in (table_plan.get("headers") or [])]
-    raw_rows = table_plan.get("rows") or []
+def _extract_pdf(path: Path) -> str:
+    text_parts = []
 
-    inline_rows = []
-    for row in raw_rows:
-        if isinstance(row, dict):
-            inline_rows.append([str(row.get(h, "") or "") for h in inline_headers])
-        elif isinstance(row, list):
-            inline_rows.append([str(v or "") for v in row])
+    with open(path, "rb") as f:
+        reader = PdfReader(f)
+        for page in reader.pages:
+            page_text = page.extract_text() or ""
+            if page_text.strip():
+                text_parts.append(page_text)
+
+    if pdfplumber is not None:
+        try:
+            with pdfplumber.open(str(path)) as pdf:
+                for page_no, page in enumerate(pdf.pages, start=1):
+                    tables = page.extract_tables() or []
+                    for table_no, table in enumerate(tables, start=1):
+                        md = _table_to_markdown(table)
+                        if md:
+                            text_parts.append(
+                                f"===== ORIGINAL PDF TABLE PAGE {page_no} TABLE {table_no} =====\n{md}"
+                            )
+        except Exception:
+            pass
+
+    return "\n\n".join(text_parts).strip()
 ```
 
-This makes table rendering dynamic for any headers/rows, not only this example.
+**3. `file_reader.py` replace `_extract_pdf_bytes`**
 
-**2. Replace The Hardcoded `finance_clause_idx` Block**
-
-Find:
+Replace your whole `_extract_pdf_bytes` function with:
 
 ```python
-finance_table_inserted = False
-finance_clause_idx = None
+def _extract_pdf_bytes(data: bytes) -> str:
+    try:
+        out = []
 
-for i, line in enumerate(new_lines):
-    low = (line or "").lower()
-    if (
-        "clause 4.1" in low
-        or "artikel 4.1" in low
-        or "following clause" in low
-        or "volgende bepaling" in low
-    ):
-        finance_clause_idx = i
-        break
+        reader = PdfReader(io.BytesIO(data))
+        for page in reader.pages:
+            page_text = page.extract_text() or ""
+            if page_text.strip():
+                out.append(page_text)
+
+        if pdfplumber is not None:
+            with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as tmp:
+                tmp.write(data)
+                tmp_path = tmp.name
+
+            try:
+                with pdfplumber.open(tmp_path) as pdf:
+                    for page_no, page in enumerate(pdf.pages, start=1):
+                        tables = page.extract_tables() or []
+                        for table_no, table in enumerate(tables, start=1):
+                            md = _table_to_markdown(table)
+                            if md:
+                                out.append(
+                                    f"===== ORIGINAL PDF TABLE PAGE {page_no} TABLE {table_no} =====\n{md}"
+                                )
+            finally:
+                try:
+                    os.remove(tmp_path)
+                except Exception:
+                    pass
+
+        return "\n\n".join(out).strip()
+    except Exception:
+        return ""
 ```
 
-Replace with:
+**4. `extractor.py` add original table helper**
+
+Inside `extract_entities()`, before this line:
 
 ```python
-finance_table_inserted = False
-finance_clause_idx = None
+email_text_for_llm = _compact_email_for_llm(email_text, contract_number_for_email)
+```
 
-def _norm_line(value: str) -> str:
-    value = _strip_clause_number(value or "")
-    value = re.sub(r"\s+", " ", value)
-    return value.strip().lower()
+add:
 
-if _table_patch_has_rows(table_plan, lang):
-    intro_clause = _norm_line(table_plan.get("intro_clause") or "")
+```python
+def _extract_original_table_context(contract_text: str) -> str:
+    tables = []
+    lines = (contract_text or "").splitlines()
 
-    for i, line in enumerate(new_lines):
-        if intro_clause and _norm_line(line) == intro_clause:
-            finance_clause_idx = i
-            break
+    for i, line in enumerate(lines):
+        if "===== ORIGINAL PDF TABLE" not in line:
+            continue
 
-    # Fallback: if intro text changed slightly, attach table to the table-patch line.
-    if finance_clause_idx is None:
-        for i, line in enumerate(new_lines):
-            low = _norm_line(line)
-            if (
-                "following clause" in low
-                or "volgende bepaling" in low
-                or "following fees" in low
-                or "de volgende vergoeding" in low
-                or "de volgende tarieven" in low
-            ):
-                finance_clause_idx = i
+        context_start = max(0, i - 20)
+        block = lines[context_start:i] + [line]
+
+        j = i + 1
+        while j < len(lines):
+            if lines[j].startswith("===== ORIGINAL PDF TABLE"):
                 break
+            if lines[j].startswith("===== EMAIL"):
+                break
+            block.append(lines[j])
+            j += 1
+
+        text_block = "\n".join(block).strip()
+        low = text_block.lower()
+
+        if any(k in low for k in [
+            "service",
+            "services",
+            "budget",
+            "fee",
+            "fees",
+            "tarief",
+            "vergoeding",
+            "description",
+            "omschrijving",
+            "finances",
+            "finance",
+            "financi",
+        ]):
+            tables.append(text_block)
+
+    return "\n\n".join(tables[:6]).strip()
 ```
 
-This is dynamic because the main match uses `table_plan["intro_clause"]`.
+**5. `extractor.py` replace email text line**
 
-**3. Replace The Table Insert Part**
-
-Find this inside the placeholder loop:
+Replace:
 
 ```python
-_insert_table_after_paragraph(target_para, inline_headers, inline_rows)
-finance_table_inserted = True
-table_patch_inserted = True
-
-notes_key = "notes_after_table" if lang == "en" else "notities_na_tabel"
-for note in table_plan.get(notes_key, []) or []:
-    if not isinstance(note, str) or not note.strip():
-        continue
-    p_note = _insert_paragraph_after(target_para, note.strip())
-    apply_calibri_style_to_paragraph(p_note)
-    _normalize_paragraph_text(p_note)
-    target_para = p_note
+email_text_for_llm = _compact_email_for_llm(email_text, contract_number_for_email)
 ```
 
-Replace with:
+with:
 
 ```python
-inserted_table = _insert_table_after_paragraph(target_para, inline_headers, inline_rows)
-finance_table_inserted = True
-table_patch_inserted = True
+original_table_context = _extract_original_table_context(contract_text)
+email_text_for_llm = _compact_email_for_llm(email_text, contract_number_for_email)
 
-notes_key = "notes_after_table" if lang == "en" else "notities_na_tabel"
-notes = table_plan.get(notes_key, []) or []
-
-note_anchor_element = inserted_table._tbl.getnext()
-note_anchor = Paragraph(note_anchor_element, target_para._parent) if note_anchor_element is not None else target_para
-
-for note in notes:
-    if not isinstance(note, str) or not note.strip():
-        continue
-    p_note = _insert_paragraph_after(note_anchor, note.strip())
-    apply_calibri_style_to_paragraph(p_note)
-    _normalize_paragraph_text(p_note)
-    note_anchor = p_note
-```
-
-This puts notes **after the table**, not accidentally between the intro and table.
-
-**4. Avoid Duplicate Budget Clause**
-
-In `_build_wijzigingen_section_lines()`, English part, find:
-
-```python
-if budget:
-    lines.append(
-        f"2.{current_number}. The budget for the period of the extension is capped at EUR {budget} and should not be exceeded without prior written approval of NN."
+if original_table_context:
+    email_text_for_llm = (
+        "===== ORIGINAL CONTRACT TABLE CONTEXT =====\n"
+        f"{original_table_context}\n\n"
+        "Use these original tables ONLY to preserve table shape/columns when creating Table Patch Plan.\n"
+        "Use the nearby headings and clause numbers to choose the correct target_clause and target_section.\n"
+        "Do not copy unchanged contract text as an email change.\n\n"
+        "===== EMAIL / AMENDMENT COMMUNICATION =====\n"
+        f"{email_text_for_llm}"
     )
-    current_number += 1
 ```
 
-Replace with:
+**6. `prompts.py` update `TABLE_PATCH_BLOCK`**
 
-```python
-if budget and not _table_patch_has_rows(table_plan, "en"):
-    lines.append(
-        f"2.{current_number}. The budget for the period of the extension is capped at EUR {budget} and should not be exceeded without prior written approval of NN."
-    )
-    current_number += 1
-```
-
-After this, the output should become:
+Inside `TABLE_PATCH_BLOCK`, replace this line:
 
 ```text
-2.2. In accordance with ...
-<table here>
-note after table
-2.3. The term ...
+- Use the original table columns if they fit.
 ```
 
-No hardcoded Frank/finance example logic.
+with:
+
+```text
+- If "ORIGINAL CONTRACT TABLE CONTEXT" contains a relevant table, preserve that original table shape and column headers unless the email explicitly requires a new structure.
+- Prefer updating values inside the original table over inventing a new table.
+- For a Service/Budget original table, keep "Service" and "Budget" columns and update the service descriptions and budget values from the email.
+```
+
+Then add these rules under the same `Rules:` section:
+
+```text
+PLACEMENT RULES:
+- If the original relevant table is under a Description / Services / Work Order services clause, set target_section = "DESCRIPTION".
+- If the original relevant table is under a Description / Services / Work Order services clause, set target_clause to the original clause number, e.g. "Clause 2".
+- If the original relevant table is under a Description / Services / Work Order services clause, set intro_clause = "Clause 2 description of the Agreement will be extended with the following clause:".
+- If the original relevant table is under a Finance / Fees / Budget clause, set target_section = "FINANCES".
+- If the original relevant table is under a Finance / Fees / Budget clause, set target_clause to the original clause number, e.g. "Clause 6.1".
+- If the original relevant table is under a Finance / Fees / Budget clause, set intro_clause = "Clause 6.1 Finances of the Agreement will be extended with the following clause:".
+- Do not put a Service/Budget table under Finance merely because it contains prices. If the table describes services and budget inside the Description clause, use DESCRIPTION.
+```
+
+**7. Make sure `build_email_prompt()` still includes `TABLE_PATCH_BLOCK`**
+
+It should include this:
+
+```python
++ TABLE_PATCH_BLOCK
+```
+
+before the email annex/change plan blocks. You already have that, so no extra change if it is still there.
+
+**8. Expected debug after this**
+
+You want to see the email prompt/table result move from this:
+
+```text
+headers: Service, Role, Hourly rate, Total fees
+target_section: FINANCES
+```
+
+towards this:
+
+```text
+headers: Service, Budget
+target_section: DESCRIPTION
+target_clause: Clause 2
+```
+
+That is how you know the original PDF table is being used.
