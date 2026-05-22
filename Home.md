@@ -1,316 +1,392 @@
-Yes. Do this as a **hybrid deterministic fix**:
-
-- local code decides **where the original table lives** and what its columns are
-- model decides **updated values**
-- local code corrects the model if it tries to move a `Service | Budget` table to Finance
-
-**Step 1: `file_reader.py` give each PDF table proper page context**
-
-In `_extract_pdf`, find this block:
-
-```python
-if pdfplumber is not None:
-    try:
-        with pdfplumber.open(str(path)) as pdf:
-            for page_no, page in enumerate(pdf.pages, start=1):
-                tables = page.extract_tables() or []
-                for table_no, table in enumerate(tables, start=1):
-                    md = _table_to_markdown(table)
-                    if md:
-                        text_parts.append(
-                            f"===== ORIGINAL PDF TABLE PAGE {page_no} TABLE {table_no} =====\n{md}"
-                        )
-    except Exception:
-        pass
-```
-
-Replace it with:
-
-```python
-if pdfplumber is not None:
-    try:
-        with pdfplumber.open(str(path)) as pdf:
-            for page_no, page in enumerate(pdf.pages, start=1):
-                page_text = page.extract_text() or ""
-                tables = page.extract_tables() or []
-
-                for table_no, table in enumerate(tables, start=1):
-                    md = _table_to_markdown(table)
-                    if not md:
-                        continue
-
-                    context_lines = []
-                    for ln in page_text.splitlines():
-                        s = ln.strip()
-                        if s:
-                            context_lines.append(s)
-
-                    context = "\n".join(context_lines[:120])
-
-                    text_parts.append(
-                        f"===== ORIGINAL PDF TABLE PAGE {page_no} TABLE {table_no} =====\n"
-                        f"===== PAGE TEXT CONTEXT START =====\n"
-                        f"{context}\n"
-                        f"===== PAGE TEXT CONTEXT END =====\n"
-                        f"{md}"
-                    )
-    except Exception:
-        pass
-```
-
-Do the same in `_extract_pdf_bytes`, replacing the inner `pdfplumber` table block with the same structure.
-
-**Step 2: `extractor.py` limit context before marker**
-
-In `_extract_original_table_context`, replace:
-
-```python
-context_start = max(0, i - 20)
-block = lines[context_start:i] + [line]
-```
-
-with:
-
-```python
-context_start = max(0, i - 5)
-block = lines[context_start:i] + [line]
-```
-
-And replace:
-
-```python
-return "\n\n".join(tables[:6]).strip()
-```
-
-with:
-
-```python
-return "\n\n".join(tables[:3]).strip()[:12000]
-```
-
-**Step 3: `extractor.py` add deterministic original-table hint helpers**
-
-Inside `extract_entities()`, after `_extract_original_table_context`, add:
-
-```python
-def _extract_original_table_hint(original_table_context: str) -> dict:
-    ctx = original_table_context or ""
-    if not ctx.strip():
-        return {}
-
-    headers = []
-    for line in ctx.splitlines():
-        s = line.strip()
-        if s.startswith("|") and s.endswith("|"):
-            headers = [c.strip() for c in s.strip("|").split("|")]
-            break
-
-    low = ctx.lower()
-
-    clause = ""
-    section = ""
-
-    clause_patterns = [
-        r"(?im)^\s*(\d+(?:\.\d+)*)\.?\s+(description|omschrijving)\b",
-        r"(?im)^\s*(\d+(?:\.\d+)*)\.?\s+(finances|finance|fees|budget|financi[eë]n|tarieven|vergoeding)\b",
-        r"(?im)^\s*(\d+(?:\.\d+)*)\.?\s+([A-Z][A-Za-z &/.-]{2,})\b",
-    ]
-
-    for pat in clause_patterns:
-        matches = list(re.finditer(pat, ctx))
-        if matches:
-            m = matches[-1]
-            clause = m.group(1)
-            title = m.group(2).lower()
-            if title in {"description", "omschrijving"}:
-                section = "DESCRIPTION"
-            elif any(w in title for w in ["finance", "finances", "fees", "budget", "financi", "tarieven", "vergoeding"]):
-                section = "FINANCES"
-            break
-
-    if not section:
-        if "supplier shall provide the following services" in low or headers == ["Service", "Budget"]:
-            section = "DESCRIPTION"
-        elif any(w in low for w in ["finance", "finances", "fees", "budget"]):
-            section = "FINANCES"
-
-    if not clause and section == "DESCRIPTION":
-        clause = "2"
-
-    if not clause:
-        return {}
-
-    return {
-        "target_clause": f"Clause {clause}",
-        "target_section": section,
-        "headers": headers,
-    }
-
-
-def _force_table_patch_to_original_location(table_plan: dict, original_hint: dict) -> dict:
-    if not isinstance(table_plan, dict) or not isinstance(original_hint, dict):
-        return table_plan
-
-    original_headers = original_hint.get("headers") or []
-    if not original_headers:
-        return table_plan
-
-    forced = dict(table_plan)
-
-    forced["target_clause"] = original_hint.get("target_clause") or forced.get("target_clause") or ""
-    forced["target_section"] = original_hint.get("target_section") or forced.get("target_section") or ""
-
-    if original_headers == ["Service", "Budget"]:
-        forced["table_type"] = "original_shape"
-        forced["headers"] = ["Service", "Budget"]
-
-        if forced["target_section"] == "DESCRIPTION":
-            forced["intro_clause"] = (
-                f'{forced["target_clause"]} description of the Agreement will be entirely replaced with the following clause:'
-            )
-
-        raw_rows = table_plan.get("rows") or []
-        service_rows = []
-
-        fixed_service = ""
-        fixed_budget = ""
-        flexible_service = ""
-        flexible_budget = ""
-
-        for row in raw_rows:
-            if not isinstance(row, dict):
-                continue
-
-            joined = " ".join(str(v or "") for v in row.values())
-            low = joined.lower()
-
-            if "guaranteed" in low or "fixed" in low or "8 hours" in low:
-                fixed_service = row.get("Service") or joined
-                fixed_budget = (
-                    row.get("Budget")
-                    or row.get("Total fees in EUR")
-                    or row.get("Total fee")
-                    or ""
-                )
-
-            elif "max" in low or "15.000" in low or "15000" in low or "flexible" in low:
-                flexible_service = row.get("Service") or joined
-                flexible_budget = (
-                    row.get("Budget")
-                    or row.get("Total fees in EUR")
-                    or row.get("Total fee")
-                    or ""
-                )
-
-        if fixed_service or fixed_budget:
-            service_rows.append({
-                "Service": fixed_service or "Frank!Development, guaranteed 8 hours per month",
-                "Budget": fixed_budget or "Fixed price EUR 815,50 per month",
-            })
-
-        if flexible_service or flexible_budget:
-            service_rows.append({
-                "Service": flexible_service or "Frank!Development, flexible budget",
-                "Budget": flexible_budget or "Maximum EUR 15.000,-",
-            })
-
-        if service_rows:
-            forced["rows"] = service_rows
-
-    return forced
-```
-
-**Step 4: `extractor.py` create the hint before the LLM call**
-
-Find:
-
-```python
-original_table_context = _extract_original_table_context(contract_text)
-email_text_for_llm = _compact_email_for_llm(email_text, contract_number_for_email)
-```
-
-Replace with:
-
-```python
-original_table_context = _extract_original_table_context(contract_text)
-original_table_hint = _extract_original_table_hint(original_table_context)
-email_text_for_llm = _compact_email_for_llm(email_text, contract_number_for_email)
-
-print("[DEBUG original table hint]", original_table_hint)
-```
-
-Keep your existing `if original_table_context:` block after it.
-
-**Step 5: `extractor.py` force the table patch after `email_data` is returned**
-
-Find this section after the LLM futures:
-
-```python
-email_data = fut_email.result()
-amend_data = amend_data or {}
-contract_data = contract_data or {}
-email_data = email_data or {}
-print("[DEBUG email Change Plan]", email_data.get("Change Plan"))
-```
-
-Change to:
-
-```python
-email_data = fut_email.result()
-amend_data = amend_data or {}
-contract_data = contract_data or {}
-email_data = email_data or {}
-
-if output_lang == "en" and isinstance(email_data.get("Table Patch Plan"), dict):
-    email_data["Table Patch Plan"] = _force_table_patch_to_original_location(
-        email_data["Table Patch Plan"],
-        original_table_hint,
-    )
-
-if output_lang == "nl" and isinstance(email_data.get("Tabel Wijzigingsplan"), dict):
-    email_data["Tabel Wijzigingsplan"] = _force_table_patch_to_original_location(
-        email_data["Tabel Wijzigingsplan"],
-        original_table_hint,
-    )
-
-print("[DEBUG email Change Plan]", email_data.get("Change Plan"))
-```
-
-**Step 6: `prompts.py` make the model follow the same legal rule**
-
-Inside `TABLE_PATCH_BLOCK`, add this under `Rules:`:
-
-```text
-LEGAL PLACEMENT RULE:
-- If an original contract table is provided and the email changes values in that table, target the clause containing the original table.
-- Do not move a table to FINANCES merely because the changed values include prices, fees, rates or budget.
-- The target clause is determined by where the original table appears in the Agreement.
-- If the original table is under Description / Services, use target_section = "DESCRIPTION".
-- If the original table has columns "Service" and "Budget", preserve exactly those two columns unless the email explicitly asks for a different table structure.
-```
-
-**Expected log after these changes**
-
-You want this:
-
-```python
+0:12:53 Separated into 1 contract sections and 1 email sections.
+ AzureOpenAI will use custom CA cert: /var/folders/kh/v6qd84zx4bq0836f16x1m1d40000gn/T/combined-ca-bundle-local.pem
 [DEBUG original table hint] {'target_clause': 'Clause 2', 'target_section': 'DESCRIPTION', 'headers': ['Service', 'Budget']}
-```
+[DEBUG original table context len] 2792
+[DEBUG original table context contains Service] True
+[DEBUG original table context contains Budget] True
+[DEBUG original table context snippet]
+Date:  ….-…..-….  
+  
+ 
+18 03 2025
 
-And then:
+===== ORIGINAL PDF TABLE PAGE 2 TABLE 1 =====
+===== PAGE TEXT CONTEXT START =====
+The Parties:
+Nationale-Nederlanden Levensverzekering Maatschappij N.V, with its statutory seat in Amsterdam, the
+Netherlands, hereinafter referred to as "NN",
+and
+Integration Partners B.V., with its statutory seat in Rotterdam hereinafter referred to as “Supplier”,
+Each hereafter referred to as a “Party” or jointly the “Parties”,
+Whereas:
+• Parties have concluded a Framework Agreement with contract number C1000004257 (“FA”);
+• Parties wish to routinely perform changes to Ibis4SAPPM and Ibis4GBA dependant on third party systems
+• Parties with to incidentally perform changes and/or redesigns to Ibis4SAPPM and Ibis4GBA dependant on
+NN’s development roadmap.
+Have agreed as follows:
+1. SUBJECT OF THE WORK ORDER
+Supplier shall deliver to NN the Services and Deliverables as described under clause 2 below in accordance
+with the terms and conditions of the FA and this Work Order.
+2. DESCRIPTION
+2.1. Supplier shall provide the following Services:
+Service Budget
+Frank!Development, guaranteed 8 hours per month at a € 91.62 Fixed price € 733 per month
+hourly rate per the FA
+Frank!Development, flexible budget capped at approx. 240 hours Actual costing € 25.000
+2.2. Supplier shall guarantee an availability of 8 hours for changes triggered by third party systems, with a
+particular focus on NN’s SAP API’s. In order to reserve these hours, supplier follows a use it or lose it principle
+on a monthly basis.
+2.3. Supplier shall keep available a total of 240 hours of flexible development time to be performed and
+completed before the end date of this Work Order. Supplier uses a first-come, first-served principle with its
+regular development schedule.
+3. SPECIFICATIONS
+3.1. All Frank!Development follows the specifications as set forth in the FA, schedule 6 “Work Descriptions”.
+3.2. All development follows any additional (technical) specifications provided by the Product Owner of
+Ibis4SAPPM or Ibis4GBA
+4. KNOWLEDGE TRANSFER & DOCUMENTATION
+4.1. Supplier will provide a reliable and secure transfer of all relevant and up-to-date information and
+documentation about the delivered services including the deliverables to NN.
+4.2. A base level of understanding of Azure Devops and the Frank!Framework is assumed for working with the
+delivered tools and services.
+____________________________________________________________________________________________________
+Work Order: C1000032579 2
+===== PAGE TEXT CONTEXT END =====
+| Service | Budget |
+| --- | --- |
+| Frank!Development, guaranteed 8 hours per month at a € 91.62 hourly rate per the FA | Fixed price € 733 per month |
+| Frank!Development, flexible budget capped at approx. 240 hours | Actual costing € 25.000 |
+[DEBUG email original len] 16683
+[DEBUG email compact len] 19816
+[DEBUG compact contains Frank] True
+[DEBUG compact contains 15.000] True
+[DEBUG compact contains 815] True
+[DEBUG email pos Frank!Development] 3471
+[DEBUG email snippet Frank!Development]
+strippenkaart op basis van de geïndexeerde manteltarieven (FA) voor 2026.
+   *   Uitnutting van de beschikbare uren is gebaseerd op een ‘blended’ inzet van 70% van de Base role en 30% de Specialized role.
+      Ter info: Tussen NN en WAF gelden voor 2026 de volgende manteltarieven (ex. BTW):
 
-```python
-[DEBUG email Table Patch Plan] {
-  'target_clause': 'Clause 2',
-  'target_section': 'DESCRIPTION',
-  'table_type': 'original_shape',
-  'headers': ['Service', 'Budget'],
-  ...
-}
-```
+   *
+Mantel-role     Rol     Tarief
+Base     Frank!Developer        € 94,55
+Specialized     Senior Frank!Developer  € 118,19
+Design  Solution Architect      € 141,83
 
-This follows the template because it targets the actual changed contract object:
+   *
+Looptijd:
+    1 maart 2026 – 28 februari 2027
+Investering:
+Het budget voor de afgelopen strippenkaart (2025) was 240 uur. Zoals zojuist ook telefonisch met je besproken zou gezien jullie afname/verbruik van de afgelopen periode een budget dat ruim de helft minder is in principe al toereikend zijn. De verwachting is dat er na de FOKS migratie echter wel wat meer issues zullen zijn. Op basis van deze inzichten is ons voorstel om een budget van EUR 15.000,- aan te wenden.
+Een andere aanpassing ten opzichte van de vorige WO is dat de ‘fixed afname’ onderdeel is van dit budget (o.i. is dat bij de vorige WO per abuis als extra budget opgenomen).
+Dit vertaalt zich naar het volgende:
+      •         Flexibel budget Frank!Development van (maximaal) EUR 15.000,- (wat gelijk staat aan ongeveer 149 uur aan ondersteuning).
+      •         Daarvan is een fixed basis afname Frank!Development van 8 uur per maand, ten bedrage van EUR 815,50 per maand
 
-```text
-Clause 2 of the Agreement will be entirely replaced with the following clause:
-```
+(Alle genoemde bedragen zijn exclusief BTW)
+Rapportage:
+De uitnutting van de strippenkaart-uren geschiedt op basis van nacalculatie en wordt maandelijks gerapporteerd door onze Servicemanager Vivienne Jacobs.
+Aanvaarding:
+De opdracht wordt aanvaard door ondertekening van de Work Order. Voor het gemak is een concept WO reeds door ons ingevuld en bijgevoegd in de bijlage.
+
+
+Uiteraard kan het (beschikbare/maximale) budget van de strippenkaart naar wens nog worden aangepast. Ook zou eventuele ondersteuning voor Argo CD nog aan het budget kunnen worden toegevoegd, in plaats van een separate WO (of strippenkaart).
+Laat het gerust weten indien er nog vragen zijn.
+Mvg André
+
+
+Met vriendelijke groet / Kind regards,
+
+[WeAreFrank!]   André Boxman
+Key Account Manager
+andre.boxman@wearefrank.nl<mailto:andre.boxman@wearefrank.nl>
+06 10181438
+Bekijk Frank!Insights →<https://eur01.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwearefrank.nl%2Finsights%3Futm_source%3Demail_signature%26utm_medium%3Demail&data=05%7C02%7Cprocurementdesk%40nn-group.com%7Cb7284143c78c4d78088e08deacdf595f%7Cfed95e698d7343feaffba7d85ede36fb%7C1%7C0%7C639138272764167391%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=6lkHAMTOGB95u0G%2F%2FqGXFB2Jbx3NUrDiZa5nTfvPnwk%3D&reserved=0>
+WeAreFrank! • Westersingel 42 • 3014 GT Rotterdam
+010-3405010 • WeAreFrank.nl<https://eur01.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwearefrank.nl%2F%3Futm_source%3Demail_signature%26utm_medium%3Demail&data=05%7C02%7Cprocurementdesk%40nn-group.com%7Cb7284143c78c4d78088e08deacdf595f%7Cfed95e698d7343feaffba7d85ede36fb%7C1%7C0%7C639138272764209011%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=J7IevB42IwJj9Wdg1yvUAQ%2F63EWHg%2BWiY4YKLiZptDo%3D&reserved=0> • LinkedIn<https://eur01.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.linkedin.com%2Fcompany%2Fwearefrank%2F&data=05%7C02%7Cprocurementdesk%40nn-group.com%7Cb7284143c78c4d78088e08deacdf595f%7Cfed95e698d7343feaffba7d85ede36fb%7C1%7C0%7C639138272764244356%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAi
+[DEBUG email pos Investering] 2796
+[DEBUG email snippet Investering]
+ij hier met onderstaande voorstel een invulling aan.
+
+Voorstel verlenging strippenkaart Ibis4SAPPM & Ibis4GBA
+De gevraagde ondersteuning bieden wij aan op basis van een strippenkaart (Work Order), met maandelijkse verantwoording van de uren. De strippenkaart geeft NN/Pensions het recht om een jaar lang, op basis van nacalculatie, tickets door te zetten naar het WeAreFrank! DevOps NN team (onder leiding van Ap Reinders), zodat incidenten en kleinere 'change requests' kunnen worden opgepakt. De beschikbare uren zijn nadrukkelijk niet bedoeld voor FOKS-migratiewerkzaamheden (ander budget).
+Uitgangspunten:
+   *   Verlenging van de (per eind februari 2026 afgelopen) strippenkaart op basis van de geïndexeerde manteltarieven (FA) voor 2026.
+   *   Uitnutting van de beschikbare uren is gebaseerd op een ‘blended’ inzet van 70% van de Base role en 30% de Specialized role.
+      Ter info: Tussen NN en WAF gelden voor 2026 de volgende manteltarieven (ex. BTW):
+
+   *
+Mantel-role     Rol     Tarief
+Base     Frank!Developer        € 94,55
+Specialized     Senior Frank!Developer  € 118,19
+Design  Solution Architect      € 141,83
+
+   *
+Looptijd:
+    1 maart 2026 – 28 februari 2027
+Investering:
+Het budget voor de afgelopen strippenkaart (2025) was 240 uur. Zoals zojuist ook telefonisch met je besproken zou gezien jullie afname/verbruik van de afgelopen periode een budget dat ruim de helft minder is in principe al toereikend zijn. De verwachting is dat er na de FOKS migratie echter wel wat meer issues zullen zijn. Op basis van deze inzichten is ons voorstel om een budget van EUR 15.000,- aan te wenden.
+Een andere aanpassing ten opzichte van de vorige WO is dat de ‘fixed afname’ onderdeel is van dit budget (o.i. is dat bij de vorige WO per abuis als extra budget opgenomen).
+Dit vertaalt zich naar het volgende:
+      •         Flexibel budget Frank!Development van (maximaal) EUR 15.000,- (wat gelijk staat aan ongeveer 149 uur aan ondersteuning).
+      •         Daarvan is een fixed basis afname Frank!Development van 8 uur per maand, ten bedrage van EUR 815,50 per maand
+
+(Alle genoemde bedragen zijn exclusief BTW)
+Rapportage:
+De uitnutting van de strippenkaart-uren geschiedt op basis van nacalculatie en wordt maandelijks gerapporteerd door onze Servicemanager Vivienne Jacobs.
+Aanvaarding:
+De opdracht wordt aanvaard door ondertekening van de Work Order. Voor het gemak is een concept WO reeds door ons ingevuld en bijgevoegd in de bijlage.
+
+
+Uiteraard kan het (beschikbare/maximale) budget van de strippenkaart naar wens nog worden aangepast. Ook zou eventuele ondersteuning voor Argo CD nog aan het budget kunnen worden toegevoegd, in plaats van een separate WO (of strippenkaart).
+Laat het gerust weten indien er nog vragen zijn.
+Mvg André
+
+
+Met vriendelijke groet / Kind regards,
+
+[WeAreFrank!]   André Boxman
+Key Account Manager
+andre.boxman@wearefrank.nl<mailto:andre.boxman@wearefrank.nl>
+06 10181438
+Bekijk Frank!Insights →<https://eur01.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwearefrank.nl%2Finsights%3Futm_source%3Demail_signature%26utm_medium%3Demail&data=05%7C02%7Cprocurementdesk%40nn-group.com%7Cb7284143c78c4d78088e08deacdf595f%7Cfed95e698d7343feaffba7d85ede36fb%7C1%7C0%7C639138272764167391%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=6lkHAMTOGB95u0G%2F%2FqGXFB2Jbx3NUrDiZa5nTfvPnwk%3D&reserved=0>
+WeAreFrank! • Westersingel 42 • 3014 GT Rotterdam
+010-3405010 • WeAreFrank.nl<https://eur01.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwearefrank.nl%2F%3Futm_source%3Demail_signature%26utm_medium%3Demail&data=0
+[DEBUG email pos budget] 2184
+[DEBUG email snippet budget]
+stigd te Rotterdam), handelsregisternr.24042211
+
+Van: Andre Boxman <andre.boxman@wearefrank.nl>
+Verzonden: Monday, 4 May 2026 17:59
+Aan: Dekker, R.D. (Renate) <Renate.Dekker@nn.nl>
+CC: Daoud-Moenna, S.S.N. (Sheila) <Sheila.Daoud@nn-group.com>; Vivienne Jacobs <vivienne@wearefrank.nl>
+Onderwerp: Voorstel 'verlenging' strippenkaart Ibis4SAPPM & Ibis4GBA
+
+Beste Renate (en Sheila),
+Onlangs hebben wij de behoefte binnen Pensions voor de verlenging van ondersteuning door WeAreFrank bij beheer- & onderhoudswerkzaamheden van de huidige integratie applicaties Ibis4SAPPM & Ibis4GBA besproken. Graag geven wij hier met onderstaande voorstel een invulling aan.
+
+Voorstel verlenging strippenkaart Ibis4SAPPM & Ibis4GBA
+De gevraagde ondersteuning bieden wij aan op basis van een strippenkaart (Work Order), met maandelijkse verantwoording van de uren. De strippenkaart geeft NN/Pensions het recht om een jaar lang, op basis van nacalculatie, tickets door te zetten naar het WeAreFrank! DevOps NN team (onder leiding van Ap Reinders), zodat incidenten en kleinere 'change requests' kunnen worden opgepakt. De beschikbare uren zijn nadrukkelijk niet bedoeld voor FOKS-migratiewerkzaamheden (ander budget).
+Uitgangspunten:
+   *   Verlenging van de (per eind februari 2026 afgelopen) strippenkaart op basis van de geïndexeerde manteltarieven (FA) voor 2026.
+   *   Uitnutting van de beschikbare uren is gebaseerd op een ‘blended’ inzet van 70% van de Base role en 30% de Specialized role.
+      Ter info: Tussen NN en WAF gelden voor 2026 de volgende manteltarieven (ex. BTW):
+
+   *
+Mantel-role     Rol     Tarief
+Base     Frank!Developer        € 94,55
+Specialized     Senior Frank!Developer  € 118,19
+Design  Solution Architect      € 141,83
+
+   *
+Looptijd:
+    1 maart 2026 – 28 februari 2027
+Investering:
+Het budget voor de afgelopen strippenkaart (2025) was 240 uur. Zoals zojuist ook telefonisch met je besproken zou gezien jullie afname/verbruik van de afgelopen periode een budget dat ruim de helft minder is in principe al toereikend zijn. De verwachting is dat er na de FOKS migratie echter wel wat meer issues zullen zijn. Op basis van deze inzichten is ons voorstel om een budget van EUR 15.000,- aan te wenden.
+Een andere aanpassing ten opzichte van de vorige WO is dat de ‘fixed afname’ onderdeel is van dit budget (o.i. is dat bij de vorige WO per abuis als extra budget opgenomen).
+Dit vertaalt zich naar het volgende:
+      •         Flexibel budget Frank!Development van (maximaal) EUR 15.000,- (wat gelijk staat aan ongeveer 149 uur aan ondersteuning).
+      •         Daarvan is een fixed basis afname Frank!Development van 8 uur per maand, ten bedrage van EUR 815,50 per maand
+
+(Alle genoemde bedragen zijn exclusief BTW)
+Rapportage:
+De uitnutting van de strippenkaart-uren geschiedt op basis van nacalculatie en wordt maandelijks gerapporteerd door onze Servicemanager Vivienne Jacobs.
+Aanvaarding:
+De opdracht wordt aanvaard door ondertekening van de Work Order. Voor het gemak is een concept WO reeds door ons ingevuld en bijgevoegd in de bijlage.
+
+
+Uiteraard kan het (beschikbare/maximale) budget van de strippenkaart naar wens nog worden aangepast. Ook zou eventuele ondersteuning voor Argo CD nog aan het budget kunnen worden toegevoegd, in plaats van een separate WO (of strippenkaart).
+Laat het gerust weten indien er nog vragen zijn.
+Mvg André
+
+
+Met vriendelijke groet / Kind regards,
+
+[WeAreFrank!]   André Boxman
+Key Account Manager
+andre.boxman@wearefrank.nl<mailto:andre.boxman@wearefrank.nl>
+06 10181438
+Bekijk Frank!Insights →<https://eur01.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwearefrank.nl%2Finsights%3Futm
+[DEBUG email pos Looptijd] 2748
+[DEBUG email snippet Looptijd]
+s Ibis4SAPPM & Ibis4GBA besproken. Graag geven wij hier met onderstaande voorstel een invulling aan.
+
+Voorstel verlenging strippenkaart Ibis4SAPPM & Ibis4GBA
+De gevraagde ondersteuning bieden wij aan op basis van een strippenkaart (Work Order), met maandelijkse verantwoording van de uren. De strippenkaart geeft NN/Pensions het recht om een jaar lang, op basis van nacalculatie, tickets door te zetten naar het WeAreFrank! DevOps NN team (onder leiding van Ap Reinders), zodat incidenten en kleinere 'change requests' kunnen worden opgepakt. De beschikbare uren zijn nadrukkelijk niet bedoeld voor FOKS-migratiewerkzaamheden (ander budget).
+Uitgangspunten:
+   *   Verlenging van de (per eind februari 2026 afgelopen) strippenkaart op basis van de geïndexeerde manteltarieven (FA) voor 2026.
+   *   Uitnutting van de beschikbare uren is gebaseerd op een ‘blended’ inzet van 70% van de Base role en 30% de Specialized role.
+      Ter info: Tussen NN en WAF gelden voor 2026 de volgende manteltarieven (ex. BTW):
+
+   *
+Mantel-role     Rol     Tarief
+Base     Frank!Developer        € 94,55
+Specialized     Senior Frank!Developer  € 118,19
+Design  Solution Architect      € 141,83
+
+   *
+Looptijd:
+    1 maart 2026 – 28 februari 2027
+Investering:
+Het budget voor de afgelopen strippenkaart (2025) was 240 uur. Zoals zojuist ook telefonisch met je besproken zou gezien jullie afname/verbruik van de afgelopen periode een budget dat ruim de helft minder is in principe al toereikend zijn. De verwachting is dat er na de FOKS migratie echter wel wat meer issues zullen zijn. Op basis van deze inzichten is ons voorstel om een budget van EUR 15.000,- aan te wenden.
+Een andere aanpassing ten opzichte van de vorige WO is dat de ‘fixed afname’ onderdeel is van dit budget (o.i. is dat bij de vorige WO per abuis als extra budget opgenomen).
+Dit vertaalt zich naar het volgende:
+      •         Flexibel budget Frank!Development van (maximaal) EUR 15.000,- (wat gelijk staat aan ongeveer 149 uur aan ondersteuning).
+      •         Daarvan is een fixed basis afname Frank!Development van 8 uur per maand, ten bedrage van EUR 815,50 per maand
+
+(Alle genoemde bedragen zijn exclusief BTW)
+Rapportage:
+De uitnutting van de strippenkaart-uren geschiedt op basis van nacalculatie en wordt maandelijks gerapporteerd door onze Servicemanager Vivienne Jacobs.
+Aanvaarding:
+De opdracht wordt aanvaard door ondertekening van de Work Order. Voor het gemak is een concept WO reeds door ons ingevuld en bijgevoegd in de bijlage.
+
+
+Uiteraard kan het (beschikbare/maximale) budget van de strippenkaart naar wens nog worden aangepast. Ook zou eventuele ondersteuning voor Argo CD nog aan het budget kunnen worden toegevoegd, in plaats van een separate WO (of strippenkaart).
+Laat het gerust weten indien er nog vragen zijn.
+Mvg André
+
+
+Met vriendelijke groet / Kind regards,
+
+[WeAreFrank!]   André Boxman
+Key Account Manager
+andre.boxman@wearefrank.nl<mailto:andre.boxman@wearefrank.nl>
+06 10181438
+Bekijk Frank!Insights →<https://eur01.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwearefrank.nl%2Finsights%3Futm_source%3Demail_signature%26utm_medium%3Demail&data=05%7C02%7Cprocurementdesk%40nn-group.com%7Cb7284143c78c4d78088e08deacdf595f%7Cfed95e698d7343feaffba7d85ede36fb%7C1%7C0%7C639138272764167391%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=6lkHAMTOGB95u0G%2F%2FqGXFB2Jbx3NUrDiZa5nTfvPnwk%3D&reserved=0>
+WeAreFrank! • Westersingel 42 • 3014 GT Rotterdam
+010-3405010 • WeAreFrank.nl<https://eur01.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwearefrank.nl%2F%3Futm_sour
+[DEBUG email pos 815] 3686
+[DEBUG email snippet 815]
+r info: Tussen NN en WAF gelden voor 2026 de volgende manteltarieven (ex. BTW):
+
+   *
+Mantel-role     Rol     Tarief
+Base     Frank!Developer        € 94,55
+Specialized     Senior Frank!Developer  € 118,19
+Design  Solution Architect      € 141,83
+
+   *
+Looptijd:
+    1 maart 2026 – 28 februari 2027
+Investering:
+Het budget voor de afgelopen strippenkaart (2025) was 240 uur. Zoals zojuist ook telefonisch met je besproken zou gezien jullie afname/verbruik van de afgelopen periode een budget dat ruim de helft minder is in principe al toereikend zijn. De verwachting is dat er na de FOKS migratie echter wel wat meer issues zullen zijn. Op basis van deze inzichten is ons voorstel om een budget van EUR 15.000,- aan te wenden.
+Een andere aanpassing ten opzichte van de vorige WO is dat de ‘fixed afname’ onderdeel is van dit budget (o.i. is dat bij de vorige WO per abuis als extra budget opgenomen).
+Dit vertaalt zich naar het volgende:
+      •         Flexibel budget Frank!Development van (maximaal) EUR 15.000,- (wat gelijk staat aan ongeveer 149 uur aan ondersteuning).
+      •         Daarvan is een fixed basis afname Frank!Development van 8 uur per maand, ten bedrage van EUR 815,50 per maand
+
+(Alle genoemde bedragen zijn exclusief BTW)
+Rapportage:
+De uitnutting van de strippenkaart-uren geschiedt op basis van nacalculatie en wordt maandelijks gerapporteerd door onze Servicemanager Vivienne Jacobs.
+Aanvaarding:
+De opdracht wordt aanvaard door ondertekening van de Work Order. Voor het gemak is een concept WO reeds door ons ingevuld en bijgevoegd in de bijlage.
+
+
+Uiteraard kan het (beschikbare/maximale) budget van de strippenkaart naar wens nog worden aangepast. Ook zou eventuele ondersteuning voor Argo CD nog aan het budget kunnen worden toegevoegd, in plaats van een separate WO (of strippenkaart).
+Laat het gerust weten indien er nog vragen zijn.
+Mvg André
+
+
+Met vriendelijke groet / Kind regards,
+
+[WeAreFrank!]   André Boxman
+Key Account Manager
+andre.boxman@wearefrank.nl<mailto:andre.boxman@wearefrank.nl>
+06 10181438
+Bekijk Frank!Insights →<https://eur01.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwearefrank.nl%2Finsights%3Futm_source%3Demail_signature%26utm_medium%3Demail&data=05%7C02%7Cprocurementdesk%40nn-group.com%7Cb7284143c78c4d78088e08deacdf595f%7Cfed95e698d7343feaffba7d85ede36fb%7C1%7C0%7C639138272764167391%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=6lkHAMTOGB95u0G%2F%2FqGXFB2Jbx3NUrDiZa5nTfvPnwk%3D&reserved=0>
+WeAreFrank! • Westersingel 42 • 3014 GT Rotterdam
+010-3405010 • WeAreFrank.nl<https://eur01.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwearefrank.nl%2F%3Futm_source%3Demail_signature%26utm_medium%3Demail&data=05%7C02%7Cprocurementdesk%40nn-group.com%7Cb7284143c78c4d78088e08deacdf595f%7Cfed95e698d7343feaffba7d85ede36fb%7C1%7C0%7C639138272764209011%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=J7IevB42IwJj9Wdg1yvUAQ%2F63EWHg%2BWiY4YKLiZptDo%3D&reserved=0> • LinkedIn<https://eur01.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.linkedin.com%2Fcompany%2Fwearefrank%2F&data=05%7C02%7Cprocurementdesk%40nn-group.com%7Cb7284143c78c4d78088e08deacdf595f%7Cfed95e698d7343feaffba7d85ede36fb%7C1%7C0%7C639138272764244356%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=9tKBIvuQCEQ8pdgrQ1fIOdQJQaeiPAipiid8E7YpgMA%3D&reserved=0>
+
+===== MIME PLAIN TEXT END =====
+
+===== MIME HTML TEXT START =====
+
+Collega,
+We hadden van 1
+[DEBUG email pos 15] 3201
+[DEBUG email snippet 15]
+ing van Ap Reinders), zodat incidenten en kleinere 'change requests' kunnen worden opgepakt. De beschikbare uren zijn nadrukkelijk niet bedoeld voor FOKS-migratiewerkzaamheden (ander budget).
+Uitgangspunten:
+   *   Verlenging van de (per eind februari 2026 afgelopen) strippenkaart op basis van de geïndexeerde manteltarieven (FA) voor 2026.
+   *   Uitnutting van de beschikbare uren is gebaseerd op een ‘blended’ inzet van 70% van de Base role en 30% de Specialized role.
+      Ter info: Tussen NN en WAF gelden voor 2026 de volgende manteltarieven (ex. BTW):
+
+   *
+Mantel-role     Rol     Tarief
+Base     Frank!Developer        € 94,55
+Specialized     Senior Frank!Developer  € 118,19
+Design  Solution Architect      € 141,83
+
+   *
+Looptijd:
+    1 maart 2026 – 28 februari 2027
+Investering:
+Het budget voor de afgelopen strippenkaart (2025) was 240 uur. Zoals zojuist ook telefonisch met je besproken zou gezien jullie afname/verbruik van de afgelopen periode een budget dat ruim de helft minder is in principe al toereikend zijn. De verwachting is dat er na de FOKS migratie echter wel wat meer issues zullen zijn. Op basis van deze inzichten is ons voorstel om een budget van EUR 15.000,- aan te wenden.
+Een andere aanpassing ten opzichte van de vorige WO is dat de ‘fixed afname’ onderdeel is van dit budget (o.i. is dat bij de vorige WO per abuis als extra budget opgenomen).
+Dit vertaalt zich naar het volgende:
+      •         Flexibel budget Frank!Development van (maximaal) EUR 15.000,- (wat gelijk staat aan ongeveer 149 uur aan ondersteuning).
+      •         Daarvan is een fixed basis afname Frank!Development van 8 uur per maand, ten bedrage van EUR 815,50 per maand
+
+(Alle genoemde bedragen zijn exclusief BTW)
+Rapportage:
+De uitnutting van de strippenkaart-uren geschiedt op basis van nacalculatie en wordt maandelijks gerapporteerd door onze Servicemanager Vivienne Jacobs.
+Aanvaarding:
+De opdracht wordt aanvaard door ondertekening van de Work Order. Voor het gemak is een concept WO reeds door ons ingevuld en bijgevoegd in de bijlage.
+
+
+Uiteraard kan het (beschikbare/maximale) budget van de strippenkaart naar wens nog worden aangepast. Ook zou eventuele ondersteuning voor Argo CD nog aan het budget kunnen worden toegevoegd, in plaats van een separate WO (of strippenkaart).
+Laat het gerust weten indien er nog vragen zijn.
+Mvg André
+
+
+Met vriendelijke groet / Kind regards,
+
+[WeAreFrank!]   André Boxman
+Key Account Manager
+andre.boxman@wearefrank.nl<mailto:andre.boxman@wearefrank.nl>
+06 10181438
+Bekijk Frank!Insights →<https://eur01.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwearefrank.nl%2Finsights%3Futm_source%3Demail_signature%26utm_medium%3Demail&data=05%7C02%7Cprocurementdesk%40nn-group.com%7Cb7284143c78c4d78088e08deacdf595f%7Cfed95e698d7343feaffba7d85ede36fb%7C1%7C0%7C639138272764167391%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=6lkHAMTOGB95u0G%2F%2FqGXFB2Jbx3NUrDiZa5nTfvPnwk%3D&reserved=0>
+WeAreFrank! • Westersingel 42 • 3014 GT Rotterdam
+010-3405010 • WeAreFrank.nl<https://eur01.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwearefrank.nl%2F%3Futm_source%3Demail_signature%26utm_medium%3Demail&data=05%7C02%7Cprocurementdesk%40nn-group.com%7Cb7284143c78c4d78088e08deacdf595f%7Cfed95e698d7343feaffba7d85ede36fb%7C1%7C0%7C639138272764209011%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=J7IevB42IwJj9Wdg1yvUAQ%2F63EWHg%2BWiY4YKLiZptDo%3D&reserved=0> • LinkedIn<https://eur01.safelinks.protection.outlook.com/?url=http
+[DEBUG email Change Plan] {'price_impact': 'yes', 'reasons': ['The indexed rates for 2026 have been applied.', 'The budget has been revised to €15.000, including a fixed monthly fee and a flexible budget.'], 'computations': [{'domain': 'finance_pricing', 'action': 'replace_table_from_email', 'row_match': {}, 'inputs': {'rows': [{'Service': 'Frank!Development (WeAreFrank! NN DevOps team)', 'Role': 'Base', 'Hourly rate in EUR if T&M': '94,55', 'Total fees in EUR': 'Max. EUR 15.000,-'}, {'Service': 'Frank!Development (WeAreFrank! NN DevOps team)', 'Role': 'Specialized', 'Hourly rate in EUR if T&M': '118,19', 'Total fees in EUR': 'Max. EUR 15.000,-'}, {'Service': 'Frank!Development, guaranteed 8 hours per month', 'Role': '(Base & Specialized)', 'Hourly rate in EUR if T&M': '', 'Total fees in EUR': 'Fixed Price EUR 815,50 per month'}]}, 'notes': 'The table reflects the updated financial terms for the extended work order.'}], 'need_more_info': []}
+[DEBUG email contains Frank] True
+[DEBUG email contains 15000] True
+[DEBUG email contains 815] True
+[DEBUG email Table Patch Plan] {'has_table_change': 'yes', 'target_clause': 'Clause 2', 'target_section': 'DESCRIPTION', 'table_type': 'original_shape', 'intro_clause': 'Clause 2 description of the Agreement will be entirely replaced with the following clause:', 'headers': ['Service', 'Budget'], 'rows': [{'Service': 'Frank!Development, guaranteed 8 hours per month', 'Budget': 'Fixed Price EUR 815,50 per month'}, {'Service': 'Frank!Development (WeAreFrank! NN DevOps team)', 'Budget': 'Max. EUR 15.000,-'}], 'notes_after_table': ['The total budget of this work order is capped at EUR 15.000,- excluding VAT and may not be exceeded without prior written approval.']}
+[DEBUG email Tabel Wijzigingsplan] None
+[DEBUG email Budget Increase Amount] 15000
+[DEBUG email Budgetverhoging Bedrag] None
+[DEBUG email Schedule Finance Changed] Yes, the financial terms have been updated to reflect new indexed rates and a revised budget for the extended period.
+[DEBUG email Schedule Services Changed] Yes, the work order has been extended for an additional year from 01-03-2026 to 28-02-2027, with a revised budget and service structure.
+[DEBUG email Bijlage Financieel Gewijzigd] None
+[DEBUG email Bijlage Diensten Gewijzigd] None
+[DEBUG final Table Patch Plan] {'has_table_change': 'yes', 'target_clause': 'Clause 2', 'target_section': 'DESCRIPTION', 'table_type': 'original_shape', 'intro_clause': 'Clause 2 description of the Agreement will be entirely replaced with the following clause:', 'headers': ['Service', 'Budget'], 'rows': [{'Service': 'Frank!Development, guaranteed 8 hours per month', 'Budget': 'Fixed Price EUR 815,50 per month'}, {'Service': 'Frank!Development (WeAreFrank! NN DevOps team)', 'Budget': 'Max. EUR 15.000,-'}], 'notes_after_table': ['The total budget of this work order is capped at EUR 15.000,- excluding VAT and may not be exceeded without prior written approval.']}
+[DEBUG final Tabel Wijzigingsplan] None
+[DEBUG final Description Clause Reference] Clause 2
+[DEBUG final Finance Clause Reference] Clause 6.1
+[DEBUG final Omschrijving Artikelnummer] None
+[DEBUG final Financieel Artikelnummer] None
+[DEBUG final Budget Increase Amount] 15000
+[DEBUG final Budgetverhoging Bedrag] None
+[DEBUG final Extension Years] 1
+[DEBUG final Verlengingsjaren] None
+[DEBUG final New End Date] 28-02-2027
+[DEBUG final Nieuwe Einddatum] None
+[ANNEX DEBUG] keys in annex_index: []
+[ANNEX DEBUG] impacted key 'financieel' mapped to 'financieel' not found in annex_index
+[ANNEX DEBUG] impacted key 'diensten' mapped to 'diensten' not found in annex_index
+[DEBUG renderer lang] en
+[DEBUG renderer new_lines] ['2.2. Clause 2 description of the Agreement will be entirely replaced with the following clause:', '2.3. The term of the Agreement will be extended with 1 year and will therefore end on 28-02-2027.']
+[DEBUG renderer Table Patch Plan] {'has_table_change': 'yes', 'target_clause': 'Clause 2', 'target_section': 'DESCRIPTION', 'table_type': 'original_shape', 'intro_clause': 'Clause 2 description of the Agreement will be entirely replaced with the following clause:', 'headers': ['Service', 'Budget'], 'rows': [{'Service': 'Frank!Development, guaranteed 8 hours per month', 'Budget': 'Fixed Price EUR 815,50 per month'}, {'Service': 'Frank!Development (WeAreFrank! NN DevOps team)', 'Budget': 'Max. EUR 15.000,-'}], 'notes_after_table': ['The total budget of this work order is capped at EUR 15.000,- excluding VAT and may not be exceeded without prior written approval.']}
+[DEBUG renderer Tabel Wijzigingsplan] None
+[DEBUG renderer parsed table_plan] {'has_table_change': 'yes', 'target_clause': 'Clause 2', 'target_section': 'DESCRIPTION', 'table_type': 'original_shape', 'intro_clause': 'Clause 2 description of the Agreement will be entirely replaced with the following clause:', 'headers': ['Service', 'Budget'], 'rows': [{'Service': 'Frank!Development, guaranteed 8 hours per month', 'Budget': 'Fixed Price EUR 815,50 per month'}, {'Service': 'Frank!Development (WeAreFrank! NN DevOps team)', 'Budget': 'Max. EUR 15.000,-'}], 'notes_after_table': ['The total budget of this work order is capped at EUR 15.000,- excluding VAT and may not be exceeded without prior written approval.']}
+[DEBUG renderer table_patch_has_rows] True
+[RENDER DEBUG] finance_clause_idx: 0
+[RENDER DEBUG] inline_headers: ['Service', 'Budget']
+[RENDER DEBUG] inline_rows: [['Frank!Development, guaranteed 8 hours per month', 'Fixed Price EUR 815,50 per month'], ['Frank!Development (WeAreFrank! NN DevOps team)', 'Max. EUR 15.000,-']]
+[RENDER DEBUG] inserting inline table with 2 columns and 2 rows
+10:13:07  Amendment document successfully saved → /var/folders/kh/v6qd84zx4bq0836f16x1m1d40000gn/T/amendment_ed29d310cb3d48c190f884a1c6a0dd43.docx
+10:13:07 ⏱ render_amendment_template took 0.05 seconds
+10:13:07 Extracted text from b660302443574a30bdaf4e299ec6961d.pdf (9187 chars)
+10:13:07 Extracted text from 706b0ba3e4be4d62b8fbf223422829b6.msg (16617 chars)
+INFO:     127.0.0.1:56149 - "POST /extract HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56170 - "GET /health HTTP/1.1" 200 OK
