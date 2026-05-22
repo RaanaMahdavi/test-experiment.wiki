@@ -1,131 +1,47 @@
-Good, now the table **is** reaching the model:
+2.	WIJZIGINGEN
+2.1.	Partijen komen overeen om de Overeenkomst, per de Ingangsdatum van deze Contractwijziging, als volgt te wijzigen:
 
-```text
-[DEBUG original table context len] 480
-contains Service True
-contains Budget True
-| Service | Budget |
-```
+<<Let op: de Overeenkomst kan op verschillende manieren worden gewijzigd. Zo willen Partijen misschien bepaalde artikelen // Bijlagen vervangen, verwijderen of toevoegen, of slechts de looptijd van de Overeenkomst verlengen>>
 
-But the context is missing the important nearby clause heading. It shows signature text before the table:
+<<Over elke van de gewenste wijzigingen moet deze Contractwijziging glashelder zijn. Let op: onderstaande artikelen 2.2 – 2.8 mogen alleen worden gebruikt voor zover dit voor deze specifieke Contractwijziging nodig is>>
 
-```text
-Signature...
-18 03 2025
-===== ORIGINAL PDF TABLE PAGE 2 TABLE 1 =====
-| Service | Budget |
-```
+2.2.	Een nieuw artikel <<kenmerk en plaats>> wordt aan de Overeenkomst toegevoegd: <<nieuwe tekst>>
+2.3.	Artikel <<REPLACED_ARTICLE_ID>>  van de Overeenkomst wordt in zijn geheel vervangen door het volgende artikel: <<REPLACED_ARTICLE_TEXT>>
+2.4.	Artikel <<REMOVED_ARTICLE_ID>> van de Overeenkomst wordt in zijn geheel verwijderd.
+2.5.	Een nieuwe Bijlage <<NEW_APPENDIX_ID>>, die aan deze Contractwijziging is gehecht als Annex 1, wordt aan de Overeenkomst toegevoegd.
+2.6.	Bijlage <<REPLACED_APPENDIX_ID>> bij de Overeenkomst wordt in zijn geheel vervangen door een nieuwe versie van die Bijlage, die aan deze Contractwijziging is gehecht als Annex 2.
+2.7.	Bijlage <<REMOVED_APPENDIX_ID>> bij de Overeenkomst wordt in zijn geheel verwijderd.
+2.8.	De looptijd van de Overeenkomst wordt verlengd met <<EXTENSION_YEARS>> jaar en eindigt derhalve op <<END_DATE>>.
 
-So the model sees the original table, but it does **not** see:
 
-```text
-2. DESCRIPTION
-2.1 Supplier shall provide the following Services:
-```
 
-That is why it still chooses:
 
-```python
-target_clause: Clause 6.1
-target_section: FINANCES
-```
 
-because the email talks about rates/budget, and the table context does not tell it this table belongs to clause 2.
 
-**Change this in `file_reader.py`**
 
-Replace this part inside `_extract_pdf`:
 
-```python
-if pdfplumber is not None:
-    try:
-        with pdfplumber.open(str(path)) as pdf:
-            for page_no, page in enumerate(pdf.pages, start=1):
-                tables = page.extract_tables() or []
-                for table_no, table in enumerate(tables, start=1):
-                    md = _table_to_markdown(table)
-                    if md:
-                        text_parts.append(
-                            f"===== ORIGINAL PDF TABLE PAGE {page_no} TABLE {table_no} =====\n{md}"
-                        )
-    except Exception:
-        pass
-```
 
-with this:
 
-```python
-if pdfplumber is not None:
-    try:
-        with pdfplumber.open(str(path)) as pdf:
-            for page_no, page in enumerate(pdf.pages, start=1):
-                page_text = page.extract_text() or ""
-                tables = page.extract_tables() or []
 
-                for table_no, table in enumerate(tables, start=1):
-                    md = _table_to_markdown(table)
-                    if not md:
-                        continue
+for English :
+AMENDMENTS
 
-                    context_lines = []
-                    for ln in page_text.splitlines():
-                        s = ln.strip()
-                        if not s:
-                            continue
-                        context_lines.append(s)
+2.1. As of the Effective Date of this Amendment, Parties agree to amend the Agreement as follows:
 
-                    context = "\n".join(context_lines[:80])
+<<Please note the Agreement can be amended in different ways. For example, Parties may wish to replace, remove or add specific clauses // Schedules or only extend the term of the Agreement>>
 
-                    text_parts.append(
-                        f"===== ORIGINAL PDF TABLE PAGE {page_no} TABLE {table_no} =====\n"
-                        f"===== PAGE TEXT CONTEXT START =====\n"
-                        f"{context}\n"
-                        f"===== PAGE TEXT CONTEXT END =====\n"
-                        f"{md}"
-                    )
-    except Exception:
-        pass
-```
+<<For each of the desired amendments, this Amendment should be crystal clear. Please note the following clauses 2.2 – 2.8 should be used only to the extent necessary for this specific Amendment>>
 
-**Also change `_extract_original_table_context` in `extractor.py`**
+2.2. A new clause << reference and place>> will be added to the Agreement: <<new text>>
 
-Replace:
+2.3. Clause <<XXX>> of the Agreement will be entirely replaced with the following clause: <<new text>>
 
-```python
-context_start = max(0, i - 20)
-block = lines[context_start:i] + [line]
-```
+2.4. Clause <<XXX>> of the Agreement will be entirely removed.
 
-with:
+2.5. A new Schedule <<XXX>>, which is attached to this Amendment as Annex 1, will be added to the Agreement.
 
-```python
-context_start = max(0, i - 5)
-block = lines[context_start:i] + [line]
-```
+2.6. Schedule <<XXX>> to the Agreement will be entirely replaced with a new version of that Schedule, which is attached to this Amendment as Annex 2.
 
-The important context will now come from the PDF page itself, not random previous extracted text.
+2.7. Schedule <<XXX>> to the Agreement will be entirely removed.
 
-**Expected log after this**
-
-You want this snippet to show:
-
-```text
-===== ORIGINAL PDF TABLE PAGE 2 TABLE 1 =====
-===== PAGE TEXT CONTEXT START =====
-...
-2. DESCRIPTION
-2.1 Supplier shall provide the following Services:
-...
-===== PAGE TEXT CONTEXT END =====
-| Service | Budget |
-```
-
-Then the model should have enough information to produce:
-
-```python
-'target_clause': 'Clause 2'
-'target_section': 'DESCRIPTION'
-'headers': ['Service', 'Budget']
-```
-
-Right now the table extraction works. The remaining issue is **bad table context**, not missing table extraction.
+2.8. The term of the Agreement will be extended with <<XXX>> years and will therefore end on <<dd-mm-yyyy>>.
