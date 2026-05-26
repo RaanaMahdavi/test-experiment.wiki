@@ -1,81 +1,44 @@
-Almost. The indentation is fixed now, but it is **not fully corrected yet**. Two issues remain.
-
-**1. Remove Example-Specific Debug**
-This block should be deleted:
-
-```python
-        def _debug_snippet(label: str, text: str, needle: str) -> None:
-            low = (text or "").lower()
-            pos = low.find(needle.lower())
-            print(f"[DEBUG {label} pos {needle}]", pos)
-            if pos >= 0:
-                start = max(0, pos - 1200)
-                end = min(len(text), pos + 2500)
-                print(f"[DEBUG {label} snippet {needle}]")
-                print(text[start:end])
-
-        _debug_snippet("email", email_text, "Frank!Development")
-        _debug_snippet("email", email_text, "Investering")
-        _debug_snippet("email", email_text, "budget")
-        _debug_snippet("email", email_text, "Looptijd")
-        _debug_snippet("email", email_text, "815")
-        _debug_snippet("email", email_text, "15")
-```
-
-Also delete these later prints:
-
-```python
-            print("[DEBUG email contains Frank]", "Frank!Development" in email_text)
-            print("[DEBUG email contains 15000]", "15.000" in email_text or "15000" in email_text)
-            print("[DEBUG email contains 815]", "815,50" in email_text or "815.50" in email_text)
-```
-
-They do not change behavior, but they keep the implementation tied to the example mentally and in logs.
-
-**2. `_force_table_patch_to_original_location` Is Now Too Aggressive**
-This line always overwrites model headers with original headers:
-
-```python
-forced["headers"] = original_headers
-```
-
-That is only correct when the email updates an **existing contract table**. It is wrong for a **new contractual table**.
-
-Replace the function with this:
-
-```python
-        def _force_table_patch_to_original_location(table_plan: dict, original_hint: dict, lang: str) -> dict:
-            if not isinstance(table_plan, dict) or not table_plan:
-                return table_plan
-
-            table_type = str(table_plan.get("table_type") or table_plan.get("tabel_type") or "").lower()
-            is_existing_update = table_type in {
-                "original_shape",
-                "originele_vorm",
-                "contract_table_update",
-                "existing_contract_table_update",
-            }
-
-            if not is_existing_update:
-                return table_plan
-
-            if not isinstance(original_hint, dict) or not original_hint.get("headers"):
-                return table_plan
-
-            forced = dict(table_plan)
-            original_headers = original_hint.get("headers") or []
-
-            if lang == "en":
-                forced["target_clause"] = forced.get("target_clause") or original_hint.get("target_clause") or ""
-                forced["target_section"] = forced.get("target_section") or original_hint.get("target_section") or ""
-                forced["table_type"] = "original_shape"
-            else:
-                forced["doel_artikel"] = forced.get("doel_artikel") or original_hint.get("target_clause") or ""
-                forced["doel_sectie"] = forced.get("doel_sectie") or original_hint.get("target_section") or ""
-                forced["tabel_type"] = "originele_vorm"
-
-            forced["headers"] = original_headers
-            return forced
-```
-
-After those two changes: yes, the extractor structure is correct.
+4:05:18 Extracted text from 875bbc4744f64aa894e15a59b4368ef5.msg (16617 chars)
+14:05:18 Separated into 1 contract sections and 1 email sections.
+ AzureOpenAI will use custom CA cert: /var/folders/kh/v6qd84zx4bq0836f16x1m1d40000gn/T/combined-ca-bundle-local.pem
+[DEBUG email Table Patch Plan] {'has_table_change': 'yes', 'target_clause': 'Clause 6.1', 'target_section': 'Finances', 'table_type': 'original_shape', 'intro_clause': 'The following table in Clause 6.1 is updated to reflect the new budget and rates for 2026:', 'headers': ['Service', 'Budget'], 'rows': [{'Service': 'Frank!Development (WeAreFrank! NN DevOps team)', 'Role': 'Base', 'Hourly rate in EUR if T&M': '€ 94,55', 'Total fees in EUR': '(Max.) € 15.000,-'}, {'Service': 'Frank!Development (WeAreFrank! NN DevOps team)', 'Role': 'Specialized', 'Hourly rate in EUR if T&M': '€ 118,19', 'Total fees in EUR': '(Max.) € 15.000,-'}, {'Service': 'Frank!Development, guaranteed 8 hours per month', 'Role': '(Base & Specialized)', 'Hourly rate in EUR if T&M': '', 'Total fees in EUR': 'Fixed Price € 815,50 per month'}, {'Service': 'Total', 'Role': '', 'Hourly rate in EUR if T&M': '', 'Total fees in EUR': 'Max. € 15.000,-'}], 'notes_after_table': ['The Frank!Development monthly guaranteed budget is due at the start of this agreement for a total of EUR 9.786,- excluding VAT.', 'The Frank!Development flexible budget is invoiced monthly after written approval by the (Delegated) Asset Owner or budget holder to Ibis4SAPPM and/or Ibis4GBA.', 'The total budget of this work order is capped at EUR 15.000,- excluding VAT and may not be exceeded without prior written approval.']}
+[DEBUG email Tabel Wijzigingsplan] None
+[DEBUG email Budget Increase Amount] 15000
+[DEBUG email Budgetverhoging Bedrag] None
+[DEBUG email Schedule Finance Changed] yes
+[DEBUG email Schedule Services Changed] The work order for Ibis4SAPPM and Ibis4GBA is extended from 01-03-2026 to 28-02-2027.
+[DEBUG email Bijlage Financieel Gewijzigd] None
+[DEBUG email Bijlage Diensten Gewijzigd] None
+[DEBUG final Table Patch Plan] {'has_table_change': 'yes', 'target_clause': 'Clause 6.1', 'target_section': 'Finances', 'table_type': 'original_shape', 'intro_clause': 'The following table in Clause 6.1 is updated to reflect the new budget and rates for 2026:', 'headers': ['Service', 'Budget'], 'rows': [{'Service': 'Frank!Development (WeAreFrank! NN DevOps team)', 'Role': 'Base', 'Hourly rate in EUR if T&M': '€ 94,55', 'Total fees in EUR': '(Max.) € 15.000,-'}, {'Service': 'Frank!Development (WeAreFrank! NN DevOps team)', 'Role': 'Specialized', 'Hourly rate in EUR if T&M': '€ 118,19', 'Total fees in EUR': '(Max.) € 15.000,-'}, {'Service': 'Frank!Development, guaranteed 8 hours per month', 'Role': '(Base & Specialized)', 'Hourly rate in EUR if T&M': '', 'Total fees in EUR': 'Fixed Price € 815,50 per month'}, {'Service': 'Total', 'Role': '', 'Hourly rate in EUR if T&M': '', 'Total fees in EUR': 'Max. € 15.000,-'}], 'notes_after_table': ['The Frank!Development monthly guaranteed budget is due at the start of this agreement for a total of EUR 9.786,- excluding VAT.', 'The Frank!Development flexible budget is invoiced monthly after written approval by the (Delegated) Asset Owner or budget holder to Ibis4SAPPM and/or Ibis4GBA.', 'The total budget of this work order is capped at EUR 15.000,- excluding VAT and may not be exceeded without prior written approval.']}
+[DEBUG final Tabel Wijzigingsplan] None
+[DEBUG final Description Clause Reference] Clause 2.1
+[DEBUG final Finance Clause Reference] Clause 6.1
+[DEBUG final Omschrijving Artikelnummer] None
+[DEBUG final Financieel Artikelnummer] None
+[DEBUG final Budget Increase Amount] 15000
+[DEBUG final Budgetverhoging Bedrag] None
+[DEBUG final Extension Years] 1
+[DEBUG final Verlengingsjaren] None
+[DEBUG final New End Date] 28-02-2027
+[DEBUG final Nieuwe Einddatum] None
+[ANNEX DEBUG] keys in annex_index: []
+[ANNEX DEBUG] impacted key 'financieel' mapped to 'financieel' not found in annex_index
+[ANNEX DEBUG] impacted key 'diensten' mapped to 'diensten' not found in annex_index
+[DEBUG renderer lang] en
+[DEBUG renderer new_lines] ['2.2. The following table in Clause 6.1 is updated to reflect the new budget and rates for 2026:', '2.3. The term of the Agreement will be extended with 1 year and will therefore end on 28-02-2027.']
+[DEBUG renderer Table Patch Plan] {'has_table_change': 'yes', 'target_clause': 'Clause 6.1', 'target_section': 'Finances', 'table_type': 'original_shape', 'intro_clause': 'The following table in Clause 6.1 is updated to reflect the new budget and rates for 2026:', 'headers': ['Service', 'Budget'], 'rows': [{'Service': 'Frank!Development (WeAreFrank! NN DevOps team)', 'Role': 'Base', 'Hourly rate in EUR if T&M': '€ 94,55', 'Total fees in EUR': '(Max.) € 15.000,-'}, {'Service': 'Frank!Development (WeAreFrank! NN DevOps team)', 'Role': 'Specialized', 'Hourly rate in EUR if T&M': '€ 118,19', 'Total fees in EUR': '(Max.) € 15.000,-'}, {'Service': 'Frank!Development, guaranteed 8 hours per month', 'Role': '(Base & Specialized)', 'Hourly rate in EUR if T&M': '', 'Total fees in EUR': 'Fixed Price € 815,50 per month'}, {'Service': 'Total', 'Role': '', 'Hourly rate in EUR if T&M': '', 'Total fees in EUR': 'Max. € 15.000,-'}], 'notes_after_table': ['The Frank!Development monthly guaranteed budget is due at the start of this agreement for a total of EUR 9.786,- excluding VAT.', 'The Frank!Development flexible budget is invoiced monthly after written approval by the (Delegated) Asset Owner or budget holder to Ibis4SAPPM and/or Ibis4GBA.', 'The total budget of this work order is capped at EUR 15.000,- excluding VAT and may not be exceeded without prior written approval.']}
+[DEBUG renderer Tabel Wijzigingsplan] None
+[DEBUG renderer table_plans count] 1
+[DEBUG renderer table_plan 0] {'has_table_change': 'yes', 'target_clause': 'Clause 6.1', 'target_section': 'Finances', 'table_type': 'original_shape', 'intro_clause': 'The following table in Clause 6.1 is updated to reflect the new budget and rates for 2026:', 'headers': ['Service', 'Budget'], 'rows': [{'Service': 'Frank!Development (WeAreFrank! NN DevOps team)', 'Role': 'Base', 'Hourly rate in EUR if T&M': '€ 94,55', 'Total fees in EUR': '(Max.) € 15.000,-'}, {'Service': 'Frank!Development (WeAreFrank! NN DevOps team)', 'Role': 'Specialized', 'Hourly rate in EUR if T&M': '€ 118,19', 'Total fees in EUR': '(Max.) € 15.000,-'}, {'Service': 'Frank!Development, guaranteed 8 hours per month', 'Role': '(Base & Specialized)', 'Hourly rate in EUR if T&M': '', 'Total fees in EUR': 'Fixed Price € 815,50 per month'}, {'Service': 'Total', 'Role': '', 'Hourly rate in EUR if T&M': '', 'Total fees in EUR': 'Max. € 15.000,-'}], 'notes_after_table': ['The Frank!Development monthly guaranteed budget is due at the start of this agreement for a total of EUR 9.786,- excluding VAT.', 'The Frank!Development flexible budget is invoiced monthly after written approval by the (Delegated) Asset Owner or budget holder to Ibis4SAPPM and/or Ibis4GBA.', 'The total budget of this work order is capped at EUR 15.000,- excluding VAT and may not be exceeded without prior written approval.']}
+[DEBUG renderer table_plan 0 has_rows] True
+[RENDER DEBUG] clause_plan_by_line_idx: {}
+[RENDER DEBUG] table_plan_by_line_idx: {0: {'has_table_change': 'yes', 'target_clause': 'Clause 6.1', 'target_section': 'Finances', 'table_type': 'original_shape', 'intro_clause': 'The following table in Clause 6.1 is updated to reflect the new budget and rates for 2026:', 'headers': ['Service', 'Budget'], 'rows': [{'Service': 'Frank!Development (WeAreFrank! NN DevOps team)', 'Role': 'Base', 'Hourly rate in EUR if T&M': '€ 94,55', 'Total fees in EUR': '(Max.) € 15.000,-'}, {'Service': 'Frank!Development (WeAreFrank! NN DevOps team)', 'Role': 'Specialized', 'Hourly rate in EUR if T&M': '€ 118,19', 'Total fees in EUR': '(Max.) € 15.000,-'}, {'Service': 'Frank!Development, guaranteed 8 hours per month', 'Role': '(Base & Specialized)', 'Hourly rate in EUR if T&M': '', 'Total fees in EUR': 'Fixed Price € 815,50 per month'}, {'Service': 'Total', 'Role': '', 'Hourly rate in EUR if T&M': '', 'Total fees in EUR': 'Max. € 15.000,-'}], 'notes_after_table': ['The Frank!Development monthly guaranteed budget is due at the start of this agreement for a total of EUR 9.786,- excluding VAT.', 'The Frank!Development flexible budget is invoiced monthly after written approval by the (Delegated) Asset Owner or budget holder to Ibis4SAPPM and/or Ibis4GBA.', 'The total budget of this work order is capped at EUR 15.000,- excluding VAT and may not be exceeded without prior written approval.']}}
+[RENDER DEBUG] inline_headers: []
+[RENDER DEBUG] inline_rows: []
+[RENDER DEBUG] inserting inline table with 2 columns and 4 rows
+14:05:33  Amendment document successfully saved → /var/folders/kh/v6qd84zx4bq0836f16x1m1d40000gn/T/amendment_051bb17dbb5b496c85680aa3252e9097.docx
+14:05:33 ⏱ render_amendment_template took 0.05 seconds
+14:05:33 Extracted text from 73a7922f756a42a8b4b1d3df8496a0e2.pdf (9187 chars)
+14:05:33 Extracted text from 875bbc4744f64aa894e15a59b4368ef5.msg (16617 chars)
+INFO:     127.0.0.1:56109 - "POST /extract HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56138 - "GET /health HTTP/1.1" 200 OK
