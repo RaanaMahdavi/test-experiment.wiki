@@ -1,44 +1,112 @@
-4:05:18 Extracted text from 875bbc4744f64aa894e15a59b4368ef5.msg (16617 chars)
-14:05:18 Separated into 1 contract sections and 1 email sections.
- AzureOpenAI will use custom CA cert: /var/folders/kh/v6qd84zx4bq0836f16x1m1d40000gn/T/combined-ca-bundle-local.pem
-[DEBUG email Table Patch Plan] {'has_table_change': 'yes', 'target_clause': 'Clause 6.1', 'target_section': 'Finances', 'table_type': 'original_shape', 'intro_clause': 'The following table in Clause 6.1 is updated to reflect the new budget and rates for 2026:', 'headers': ['Service', 'Budget'], 'rows': [{'Service': 'Frank!Development (WeAreFrank! NN DevOps team)', 'Role': 'Base', 'Hourly rate in EUR if T&M': '€ 94,55', 'Total fees in EUR': '(Max.) € 15.000,-'}, {'Service': 'Frank!Development (WeAreFrank! NN DevOps team)', 'Role': 'Specialized', 'Hourly rate in EUR if T&M': '€ 118,19', 'Total fees in EUR': '(Max.) € 15.000,-'}, {'Service': 'Frank!Development, guaranteed 8 hours per month', 'Role': '(Base & Specialized)', 'Hourly rate in EUR if T&M': '', 'Total fees in EUR': 'Fixed Price € 815,50 per month'}, {'Service': 'Total', 'Role': '', 'Hourly rate in EUR if T&M': '', 'Total fees in EUR': 'Max. € 15.000,-'}], 'notes_after_table': ['The Frank!Development monthly guaranteed budget is due at the start of this agreement for a total of EUR 9.786,- excluding VAT.', 'The Frank!Development flexible budget is invoiced monthly after written approval by the (Delegated) Asset Owner or budget holder to Ibis4SAPPM and/or Ibis4GBA.', 'The total budget of this work order is capped at EUR 15.000,- excluding VAT and may not be exceeded without prior written approval.']}
-[DEBUG email Tabel Wijzigingsplan] None
-[DEBUG email Budget Increase Amount] 15000
-[DEBUG email Budgetverhoging Bedrag] None
-[DEBUG email Schedule Finance Changed] yes
-[DEBUG email Schedule Services Changed] The work order for Ibis4SAPPM and Ibis4GBA is extended from 01-03-2026 to 28-02-2027.
-[DEBUG email Bijlage Financieel Gewijzigd] None
-[DEBUG email Bijlage Diensten Gewijzigd] None
-[DEBUG final Table Patch Plan] {'has_table_change': 'yes', 'target_clause': 'Clause 6.1', 'target_section': 'Finances', 'table_type': 'original_shape', 'intro_clause': 'The following table in Clause 6.1 is updated to reflect the new budget and rates for 2026:', 'headers': ['Service', 'Budget'], 'rows': [{'Service': 'Frank!Development (WeAreFrank! NN DevOps team)', 'Role': 'Base', 'Hourly rate in EUR if T&M': '€ 94,55', 'Total fees in EUR': '(Max.) € 15.000,-'}, {'Service': 'Frank!Development (WeAreFrank! NN DevOps team)', 'Role': 'Specialized', 'Hourly rate in EUR if T&M': '€ 118,19', 'Total fees in EUR': '(Max.) € 15.000,-'}, {'Service': 'Frank!Development, guaranteed 8 hours per month', 'Role': '(Base & Specialized)', 'Hourly rate in EUR if T&M': '', 'Total fees in EUR': 'Fixed Price € 815,50 per month'}, {'Service': 'Total', 'Role': '', 'Hourly rate in EUR if T&M': '', 'Total fees in EUR': 'Max. € 15.000,-'}], 'notes_after_table': ['The Frank!Development monthly guaranteed budget is due at the start of this agreement for a total of EUR 9.786,- excluding VAT.', 'The Frank!Development flexible budget is invoiced monthly after written approval by the (Delegated) Asset Owner or budget holder to Ibis4SAPPM and/or Ibis4GBA.', 'The total budget of this work order is capped at EUR 15.000,- excluding VAT and may not be exceeded without prior written approval.']}
-[DEBUG final Tabel Wijzigingsplan] None
-[DEBUG final Description Clause Reference] Clause 2.1
-[DEBUG final Finance Clause Reference] Clause 6.1
-[DEBUG final Omschrijving Artikelnummer] None
-[DEBUG final Financieel Artikelnummer] None
-[DEBUG final Budget Increase Amount] 15000
-[DEBUG final Budgetverhoging Bedrag] None
-[DEBUG final Extension Years] 1
-[DEBUG final Verlengingsjaren] None
-[DEBUG final New End Date] 28-02-2027
-[DEBUG final Nieuwe Einddatum] None
-[ANNEX DEBUG] keys in annex_index: []
-[ANNEX DEBUG] impacted key 'financieel' mapped to 'financieel' not found in annex_index
-[ANNEX DEBUG] impacted key 'diensten' mapped to 'diensten' not found in annex_index
-[DEBUG renderer lang] en
-[DEBUG renderer new_lines] ['2.2. The following table in Clause 6.1 is updated to reflect the new budget and rates for 2026:', '2.3. The term of the Agreement will be extended with 1 year and will therefore end on 28-02-2027.']
-[DEBUG renderer Table Patch Plan] {'has_table_change': 'yes', 'target_clause': 'Clause 6.1', 'target_section': 'Finances', 'table_type': 'original_shape', 'intro_clause': 'The following table in Clause 6.1 is updated to reflect the new budget and rates for 2026:', 'headers': ['Service', 'Budget'], 'rows': [{'Service': 'Frank!Development (WeAreFrank! NN DevOps team)', 'Role': 'Base', 'Hourly rate in EUR if T&M': '€ 94,55', 'Total fees in EUR': '(Max.) € 15.000,-'}, {'Service': 'Frank!Development (WeAreFrank! NN DevOps team)', 'Role': 'Specialized', 'Hourly rate in EUR if T&M': '€ 118,19', 'Total fees in EUR': '(Max.) € 15.000,-'}, {'Service': 'Frank!Development, guaranteed 8 hours per month', 'Role': '(Base & Specialized)', 'Hourly rate in EUR if T&M': '', 'Total fees in EUR': 'Fixed Price € 815,50 per month'}, {'Service': 'Total', 'Role': '', 'Hourly rate in EUR if T&M': '', 'Total fees in EUR': 'Max. € 15.000,-'}], 'notes_after_table': ['The Frank!Development monthly guaranteed budget is due at the start of this agreement for a total of EUR 9.786,- excluding VAT.', 'The Frank!Development flexible budget is invoiced monthly after written approval by the (Delegated) Asset Owner or budget holder to Ibis4SAPPM and/or Ibis4GBA.', 'The total budget of this work order is capped at EUR 15.000,- excluding VAT and may not be exceeded without prior written approval.']}
-[DEBUG renderer Tabel Wijzigingsplan] None
-[DEBUG renderer table_plans count] 1
-[DEBUG renderer table_plan 0] {'has_table_change': 'yes', 'target_clause': 'Clause 6.1', 'target_section': 'Finances', 'table_type': 'original_shape', 'intro_clause': 'The following table in Clause 6.1 is updated to reflect the new budget and rates for 2026:', 'headers': ['Service', 'Budget'], 'rows': [{'Service': 'Frank!Development (WeAreFrank! NN DevOps team)', 'Role': 'Base', 'Hourly rate in EUR if T&M': '€ 94,55', 'Total fees in EUR': '(Max.) € 15.000,-'}, {'Service': 'Frank!Development (WeAreFrank! NN DevOps team)', 'Role': 'Specialized', 'Hourly rate in EUR if T&M': '€ 118,19', 'Total fees in EUR': '(Max.) € 15.000,-'}, {'Service': 'Frank!Development, guaranteed 8 hours per month', 'Role': '(Base & Specialized)', 'Hourly rate in EUR if T&M': '', 'Total fees in EUR': 'Fixed Price € 815,50 per month'}, {'Service': 'Total', 'Role': '', 'Hourly rate in EUR if T&M': '', 'Total fees in EUR': 'Max. € 15.000,-'}], 'notes_after_table': ['The Frank!Development monthly guaranteed budget is due at the start of this agreement for a total of EUR 9.786,- excluding VAT.', 'The Frank!Development flexible budget is invoiced monthly after written approval by the (Delegated) Asset Owner or budget holder to Ibis4SAPPM and/or Ibis4GBA.', 'The total budget of this work order is capped at EUR 15.000,- excluding VAT and may not be exceeded without prior written approval.']}
-[DEBUG renderer table_plan 0 has_rows] True
-[RENDER DEBUG] clause_plan_by_line_idx: {}
-[RENDER DEBUG] table_plan_by_line_idx: {0: {'has_table_change': 'yes', 'target_clause': 'Clause 6.1', 'target_section': 'Finances', 'table_type': 'original_shape', 'intro_clause': 'The following table in Clause 6.1 is updated to reflect the new budget and rates for 2026:', 'headers': ['Service', 'Budget'], 'rows': [{'Service': 'Frank!Development (WeAreFrank! NN DevOps team)', 'Role': 'Base', 'Hourly rate in EUR if T&M': '€ 94,55', 'Total fees in EUR': '(Max.) € 15.000,-'}, {'Service': 'Frank!Development (WeAreFrank! NN DevOps team)', 'Role': 'Specialized', 'Hourly rate in EUR if T&M': '€ 118,19', 'Total fees in EUR': '(Max.) € 15.000,-'}, {'Service': 'Frank!Development, guaranteed 8 hours per month', 'Role': '(Base & Specialized)', 'Hourly rate in EUR if T&M': '', 'Total fees in EUR': 'Fixed Price € 815,50 per month'}, {'Service': 'Total', 'Role': '', 'Hourly rate in EUR if T&M': '', 'Total fees in EUR': 'Max. € 15.000,-'}], 'notes_after_table': ['The Frank!Development monthly guaranteed budget is due at the start of this agreement for a total of EUR 9.786,- excluding VAT.', 'The Frank!Development flexible budget is invoiced monthly after written approval by the (Delegated) Asset Owner or budget holder to Ibis4SAPPM and/or Ibis4GBA.', 'The total budget of this work order is capped at EUR 15.000,- excluding VAT and may not be exceeded without prior written approval.']}}
-[RENDER DEBUG] inline_headers: []
-[RENDER DEBUG] inline_rows: []
-[RENDER DEBUG] inserting inline table with 2 columns and 4 rows
-14:05:33  Amendment document successfully saved → /var/folders/kh/v6qd84zx4bq0836f16x1m1d40000gn/T/amendment_051bb17dbb5b496c85680aa3252e9097.docx
-14:05:33 ⏱ render_amendment_template took 0.05 seconds
-14:05:33 Extracted text from 73a7922f756a42a8b4b1d3df8496a0e2.pdf (9187 chars)
-14:05:33 Extracted text from 875bbc4744f64aa894e15a59b4368ef5.msg (16617 chars)
-INFO:     127.0.0.1:56109 - "POST /extract HTTP/1.1" 200 OK
-INFO:     127.0.0.1:56138 - "GET /health HTTP/1.1" 200 OK
+The table is empty because **you forced the headers to `["Service", "Budget"]`**, but the rows contain values under these keys:
+
+```python
+"Role"
+"Hourly rate in EUR if T&M"
+"Total fees in EUR"
+```
+
+Renderer only reads values matching headers. So it asks for `Budget`, finds no `Budget`, and prints empty cells.
+
+The two rows look identical because the distinguishing values are in `Role` and `Hourly rate`, but those columns were removed by `_force_table_patch_to_original_location`.
+
+**Change `_force_table_patch_to_original_location`**
+
+Replace your current function with this:
+
+```python
+        def _force_table_patch_to_original_location(table_plan: dict, original_hint: dict, lang: str) -> dict:
+            if not isinstance(table_plan, dict) or not table_plan:
+                return table_plan
+
+            if not isinstance(original_hint, dict) or not original_hint.get("headers"):
+                return table_plan
+
+            plan_clause = (
+                table_plan.get("target_clause")
+                if lang == "en"
+                else table_plan.get("doel_artikel")
+            ) or ""
+
+            plan_section = (
+                table_plan.get("target_section")
+                if lang == "en"
+                else table_plan.get("doel_sectie")
+            ) or ""
+
+            hint_clause = original_hint.get("target_clause") or ""
+            hint_section = original_hint.get("target_section") or ""
+
+            def _norm(v: str) -> str:
+                return re.sub(r"\s+", " ", str(v or "").strip().lower())
+
+            # Only force original headers when the plan targets the SAME original table.
+            # Otherwise a finance table can accidentally get Service/Budget headers.
+            same_clause = _norm(plan_clause) == _norm(hint_clause)
+            same_section = bool(plan_section and hint_section and _norm(plan_section) == _norm(hint_section))
+
+            if not (same_clause or same_section):
+                return table_plan
+
+            table_type = str(table_plan.get("table_type") or table_plan.get("tabel_type") or "").lower()
+            is_existing_update = table_type in {
+                "original_shape",
+                "originele_vorm",
+                "contract_table_update",
+                "existing_contract_table_update",
+            }
+
+            if not is_existing_update:
+                return table_plan
+
+            forced = dict(table_plan)
+            original_headers = original_hint.get("headers") or []
+
+            if lang == "en":
+                forced["target_clause"] = forced.get("target_clause") or hint_clause
+                forced["target_section"] = forced.get("target_section") or hint_section
+                forced["table_type"] = "original_shape"
+            else:
+                forced["doel_artikel"] = forced.get("doel_artikel") or hint_clause
+                forced["doel_sectie"] = forced.get("doel_sectie") or hint_section
+                forced["tabel_type"] = "originele_vorm"
+
+            forced["headers"] = original_headers
+            return forced
+```
+
+**Why this fixes it**
+
+Your model produced a finance table for `Clause 6.1`, but your original table hint likely came from the description table with headers:
+
+```python
+["Service", "Budget"]
+```
+
+So the extractor wrongly forced a finance/rate table into a 2-column service/budget table. This replacement only forces original headers when the target clause or section actually matches the original table hint.
+
+**Also Improve Renderer Safety**
+
+In `_rows_for_plan`, replace this:
+
+```python
+if isinstance(row, dict):
+    rows.append([str(row.get(h, "") or "") for h in headers])
+```
+
+with this:
+
+```python
+if isinstance(row, dict):
+    rows.append([str(row.get(h, "") or "") for h in headers])
+```
+
+Actually, renderer is fine. The real bug is upstream header forcing.
+
+After this fix, the table should render with columns like:
+
+```text
+Service | Role | Hourly rate in EUR if T&M | Total fees in EUR
+```
+
+instead of `Service | Budget`, so the values will show.
