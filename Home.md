@@ -261,4 +261,12 @@ Als je wilt, kan ik dit ook:
 	•	aanpassen naar een interne memo‑stijl, of
 	•	expliciet geschikt maken voor delen buiten de organisatie (strenger geanonimiseerd).
 
+ template is
+
+Whereas:
+
+•	Parties have concluded a Framework Agreement with contract number <<FRAMEWORK_CONTRACT_NUMBER>> (“FA”);
+•	Parties have entered into <<BASELINE_ARTICLE_PHRASE_EN>> on <<ORIGINAL_CONTRACT_START_DATE>> with contract number <<CONTRACT_NUMBER>> for the delivery of <<DELIVERY_DESC>> (“Agreement”);
+•	Parties now wish to amend the Agreement by means of this amendment (“Amendment”).
+
 
