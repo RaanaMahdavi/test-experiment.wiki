@@ -1,43 +1,54 @@
-`Edit selected fields` is hidden because your condition is wrong.
+Change your `preferred_overview_order` block.
 
-Your radio values are:
-
-```python
-["Yes – everything is correct", " No – review and edit"]
-```
-
-but your condition checks:
+From this:
 
 ```python
-if confirm.startswith("✏️"):
-```
-
-That will never be true.
-
-Change this:
-
-```python
-if confirm.startswith("✏️"):
-    st.subheader("2️⃣ Edit selected fields")
+preferred_overview_order = [
+    "Bijlage Algemene Samenvatting",
+    "Bijlage Financieel Samenvatting",
+    "General Annex Summary",
+    "Schedule Finance Summary",
+    "Algemene Samenvatting",
+    "Financieel Samenvatting",
+    "General Summary",
+    "Financial Summary",
+]
 ```
 
 to this:
 
 ```python
-if confirm.strip().startswith("No"):
-    st.subheader("Edit selected fields")
+summary_label_map = {
+    "Bijlage Algemene Samenvatting": "Algemene Samenvatting",
+    "Bijlage Financieel Samenvatting": "Financieel Samenvatting",
+    "General Annex Summary": "General Summary",
+    "Schedule Finance Summary": "Finance Summary",
+    "Algemene Samenvatting": "Algemene Samenvatting",
+    "Financieel Samenvatting": "Financieel Samenvatting",
+    "General Summary": "General Summary",
+    "Financial Summary": "Finance Summary",
+}
+
+preferred_overview_order = list(summary_label_map.keys())
 ```
 
-Also change this radio line to remove the accidental leading space:
+Then in the summary display loop, change this:
 
 ```python
-["Yes – everything is correct", " No – review and edit"],
+st.markdown(f"**📘 {field}**")
 ```
 
-to:
+to this:
 
 ```python
-["Yes – everything is correct", "No – review and edit"],
+st.markdown(f"**{summary_label_map.get(field, field)}**")
 ```
 
-Then the `Edit selected fields` section will show when you select `No – review and edit`.
+That keeps the backend keys the same, but shows clean labels in the UI:
+
+```text
+General Summary
+Finance Summary
+Algemene Samenvatting
+Financieel Samenvatting
+```
