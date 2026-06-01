@@ -17,50 +17,23 @@ HTTP = requests.Session()
 HTTP.trust_env = False
 
 HIDDEN_KEYS = {
-    "docs_meta",
-    "chunks",
-    "mode",
-    "output_blob",
-    "needs_validation",
-    "case_id",
-    "Impacted Schedules",
-    "impacted_schedules",
-    "impacted schedules",
-    "_docs_meta",
-    "_chunks",
-    "_mode",
-    "_output_blob",
-    "_needs_validation",
-    "_case_id",
-    "Inline Finance Table",
-    "Inline Financiele Tabel",
-    "Has Schedule Services",
-    "Has Schedule Finance",
-    "Has Schedule Governance & Communication",
-    "Has Schedule SaaS",
-    "Has Schedule Implementation Services",
-    "Heeft Bijlage Diensten",
-    "Heeft Bijlage Financieel",
-    "Heeft Bijlage Governance & Communicatie",
-    "Heeft Bijlage Software as a Service",
+    "docs_meta", "chunks", "mode", "output_blob", "needs_validation", "case_id",
+    "Impacted Schedules", "impacted_schedules", "impacted schedules",
+    "_docs_meta", "_chunks", "_mode", "_output_blob", "_needs_validation", "_case_id",
+    "Inline Finance Table", "Inline Financiele Tabel",
+    "Has Schedule Services", "Has Schedule Finance", "Has Schedule Governance & Communication",
+    "Has Schedule SaaS", "Has Schedule Implementation Services",
+    "Heeft Bijlage Diensten", "Heeft Bijlage Financieel",
+    "Heeft Bijlage Governance & Communicatie", "Heeft Bijlage Software as a Service",
     "Heeft Bijlage Implementatiediensten",
-    "Changes Summary",
-    "Wijzigingen",
+    "Changes Summary", "Wijzigingen",
 }
 
 
 def call_local_extract(uploaded_pdf, uploaded_msg, uploaded_prev=None) -> dict:
     files = {
-        "contract_file": (
-            uploaded_pdf.name,
-            uploaded_pdf.getvalue(),
-            "application/pdf",
-        ),
-        "email_file": (
-            uploaded_msg.name,
-            uploaded_msg.getvalue(),
-            "application/octet-stream",
-        ),
+        "contract_file": (uploaded_pdf.name, uploaded_pdf.getvalue(), "application/pdf"),
+        "email_file": (uploaded_msg.name, uploaded_msg.getvalue(), "application/octet-stream"),
     }
 
     if uploaded_prev is not None:
@@ -120,11 +93,7 @@ def _is_empty_value(v) -> bool:
     if v is None:
         return True
     s = str(v).strip()
-    if s == "":
-        return True
-    if s.lower() in {"none", "null", "n/a", "-", "n.v.t."}:
-        return True
-    return False
+    return s == "" or s.lower() in {"none", "null", "n/a", "-", "n.v.t."}
 
 
 def _ordered_items(d: dict, preferred: list):
@@ -178,22 +147,96 @@ def _is_annex_text_key(k: str) -> bool:
     )
 
 
+def _ensure_state():
+    defaults = {
+        "stage": "upload",
+        "entities": None,
+        "edited": None,
+        "bundle": None,
+        "case_id": None,
+        "lang": "nl",
+        "generated_pdf": None,
+        "generated_docx": None,
+        "file_names": {"pdf": None, "msg": None, "previous": None},
+    }
+    for k, v in defaults.items():
+        if k not in st.session_state:
+            st.session_state[k] = v
+
+
+def reset_flow():
+    for k in ["stage", "entities", "edited", "bundle", "case_id", "generated_pdf", "generated_docx"]:
+        st.session_state[k] = None
+    st.session_state.stage = "upload"
+    st.session_state.lang = "nl"
+    st.session_state.file_names = {"pdf": None, "msg": None, "previous": None}
+
+
+def section_header(number: int, title: str, subtitle: str = ""):
+    st.markdown(
+        f"""
+        <div class="section-heading">
+            <span class="section-number">{number}</span>
+            <span class="section-title-text">{title}</span>
+        </div>
+        <div class="section-subtitle">{subtitle}</div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
 st.set_page_config(page_title="Procurement Web App", layout="wide", initial_sidebar_state="expanded")
 
 st.markdown(
     """
 <style>
-[data-testid="stHeader"] { background: #FFF4EA !important; height: 0px !important; min-height: 0px !important; }
-[data-testid="stHeader"]::after { content: none !important; }
-section.main { padding-top: 0rem !important; }
-[data-testid="stSidebar"][aria-expanded="true"] { width: 220px; }
-[data-testid="stSidebar"][aria-expanded="false"] { width: 220px; margin-left: -220px; }
-html, body, .stApp { font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Roboto", sans-serif; }
-.stApp { background-color: #FFF4EA; }
+[data-testid="stHeader"] {
+    background: #FFF4EA !important;
+    height: 0px !important;
+    min-height: 0px !important;
+}
+
+[data-testid="stHeader"]::after {
+    content: none !important;
+}
+
+section.main {
+    padding-top: 0rem !important;
+}
+
 .block-container {
     max-width: 1120px;
     padding-top: 3rem;
     padding-bottom: 4rem;
+}
+
+html, body, .stApp {
+    font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Roboto", sans-serif;
+}
+
+.stApp {
+    background-color: #FFF4EA;
+}
+
+[data-testid="stSidebar"] {
+    background-color: #FFF4EA !important;
+    border-right: 1px solid #E0E0E0;
+}
+
+[data-testid="stSidebar"][aria-expanded="true"] {
+    width: 220px;
+}
+
+[data-testid="stSidebar"][aria-expanded="false"] {
+    width: 220px;
+    margin-left: -220px;
+}
+
+.sidebar-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin-top: 1rem;
+    margin-bottom: 0.3rem;
 }
 
 .stButton button {
@@ -220,24 +263,25 @@ html, body, .stApp { font-family: "Segoe UI", system-ui, -apple-system, BlinkMac
     padding: 18px 20px;
     box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
 }
-.metric-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: #6B7280; }
-.metric-value { font-size: 14px; font-weight: 600; color: #111827; }
-div[data-testid="stProgressBar"] > div > div > div { background-color: #FF6600 !important; }
 
-.review-card {
-    background: #FFFFFF;
-    border: 1px solid #E3E7EE;
-    border-radius: 14px;
-    padding: 22px 24px;
-    margin: 22px 0;
-    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+.metric-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #6B7280;
+}
+
+.metric-value {
+    font-size: 14px;
+    font-weight: 700;
+    color: #111827;
 }
 
 .section-heading {
     display: flex;
     align-items: center;
     gap: 12px;
-    margin-bottom: 14px;
+    margin-bottom: 8px;
 }
 
 .section-number {
@@ -262,15 +306,37 @@ div[data-testid="stProgressBar"] > div > div > div { background-color: #FF6600 !
 .section-subtitle {
     font-size: 13px;
     color: #6B7280;
-    margin: -6px 0 14px 46px;
+    margin: -4px 0 16px 46px;
+}
+
+div[data-testid="stVerticalBlockBorderWrapper"] {
+    background: #FFFFFF;
+    border: 1px solid #E3E7EE;
+    border-radius: 14px;
+    padding: 22px 24px;
+    margin: 24px 0;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+}
+
+div[data-testid="stExpander"] {
+    border-radius: 10px;
+    border: 1px solid #E3E7EE;
+    box-shadow: none;
+}
+
+div[data-testid="stProgressBar"] > div > div > div {
+    background-color: #FF6600 !important;
 }
 </style>
 """,
     unsafe_allow_html=True,
 )
 
+_ensure_state()
+
 base_dir = os.path.dirname(__file__)
 logo_path = os.path.join(base_dir, "assets", "logo_nn-pos-rgb.svg")
+
 if os.path.exists(logo_path):
     st.sidebar.image(logo_path, use_column_width=True)
     st.sidebar.markdown("<br>", unsafe_allow_html=True)
@@ -293,46 +359,6 @@ try:
     st.sidebar.caption(f"Local backend: {health.status_code}")
 except Exception as e:
     st.sidebar.error(f"Backend not reachable: {e}")
-
-
-def _ensure_state():
-    defaults = {
-        "stage": "upload",
-        "entities": None,
-        "edited": None,
-        "bundle": None,
-        "case_id": None,
-        "lang": "nl",
-        "generated_pdf": None,
-        "generated_docx": None,
-        "file_names": {"pdf": None, "msg": None, "previous": None},
-    }
-    for k, v in defaults.items():
-        if k not in st.session_state:
-            st.session_state[k] = v
-
-def section_header(number: int, title: str, subtitle: str = ""):
-    st.markdown(
-        f"""
-        <div class="section-heading">
-            <span class="section-number">{number}</span>
-            <span class="section-title-text">{title}</span>
-        </div>
-        <div class="section-subtitle">{subtitle}</div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-
-_ensure_state()
-
-
-def reset_flow():
-    for k in ["stage", "entities", "edited", "bundle", "case_id", "generated_pdf", "generated_docx"]:
-        st.session_state[k] = None
-    st.session_state.stage = "upload"
-    st.session_state.lang = "nl"
-    st.session_state.file_names = {"pdf": None, "msg": None, "previous": None}
 
 
 if menu == "Home":
@@ -389,21 +415,21 @@ elif menu == "Contract Amendment Generator":
         st.write(UI.UPLOAD_HINT)
 
         use_previous = st.checkbox(
-            "I have a previous amendment version (upload it too)",
+            "I have a previous amendment version",
             help="If enabled, upload previous amendment + original contract + email (.msg).",
         )
 
         col1, col2 = st.columns(2)
-        uploaded_pdf = col1.file_uploader("📑 Contract PDF", type=["pdf"])
-        uploaded_msg = col2.file_uploader("📧 Email (.msg)", type=["msg"])
+        uploaded_pdf = col1.file_uploader("Contract PDF", type=["pdf"])
+        uploaded_msg = col2.file_uploader("Email (.msg)", type=["msg"])
 
         uploaded_prev = None
         if use_previous:
-            uploaded_prev = st.file_uploader("📑 Previous Amendment (PDF/DOCX)", type=["pdf", "docx"])
+            uploaded_prev = st.file_uploader("Previous Amendment (PDF/DOCX)", type=["pdf", "docx"])
 
         colA, colB, _ = st.columns([1, 1, 4])
 
-        if colA.button("🔍 Extract Entities"):
+        if colA.button("Extract Entities"):
             try:
                 if not uploaded_pdf or not uploaded_msg:
                     fatal_user(UI.NEED_PDF_MSG)
@@ -456,7 +482,7 @@ elif menu == "Contract Amendment Generator":
             except Exception as e:
                 safe_exception(e, context="Extract button")
 
-        if colB.button("↩️ Reset"):
+        if colB.button("Reset"):
             reset_flow()
             st.rerun()
 
@@ -465,17 +491,18 @@ elif menu == "Contract Amendment Generator":
         bundle = st.session_state.bundle or {}
 
         col1, col2, col3 = st.columns(3)
+
         with col1:
             st.markdown('<div class="metric-card">', unsafe_allow_html=True)
             st.markdown('<div class="metric-label">CONTRACT NUMBER</div>', unsafe_allow_html=True)
-            val = entities.get("Contractnummer") or entities.get("Contract Number") or "—"
+            val = entities.get("Contractnummer") or entities.get("Contract Number") or "-"
             st.markdown(f'<div class="metric-value">{val}</div>', unsafe_allow_html=True)
             st.markdown("</div>", unsafe_allow_html=True)
 
         with col2:
             st.markdown('<div class="metric-card">', unsafe_allow_html=True)
             st.markdown('<div class="metric-label">TITLE</div>', unsafe_allow_html=True)
-            val = entities.get("Titel Overeenkomst") or entities.get("Agreement Title") or "—"
+            val = entities.get("Titel Overeenkomst") or entities.get("Agreement Title") or "-"
             st.markdown(f'<div class="metric-value">{val}</div>', unsafe_allow_html=True)
             st.markdown("</div>", unsafe_allow_html=True)
 
@@ -484,207 +511,199 @@ elif menu == "Contract Amendment Generator":
             st.markdown('<div class="metric-label">TERM</div>', unsafe_allow_html=True)
             start = entities.get("Startdatum") or entities.get("Start Date") or "?"
             end = entities.get("Einddatum") or entities.get("End Date") or "?"
-            st.markdown(f'<div class="metric-value">{start} → {end}</div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="metric-value">{start} -> {end}</div>', unsafe_allow_html=True)
             st.markdown("</div>", unsafe_allow_html=True)
 
         st.markdown("---")
 
-        st.markdown('<div class="review-card">', unsafe_allow_html=True)
-        section_header(1, "Contract overview & summary", "Key contract context prepared for review.")
+        with st.container(border=True):
+            section_header(1, "Contract overview & summary", "Key contract context prepared for review.")
 
-        summaries = get_section_dict(bundle, "summaries")
-        if not summaries:
-            summaries = {k: v for k, v in entities.items() if "samenvatting" in k.lower() or "summary" in k.lower()}
+            summary_label_map = {
+                "Bijlage Algemene Samenvatting": "Algemene Samenvatting",
+                "Bijlage Financieel Samenvatting": "Financieel Samenvatting",
+                "General Annex Summary": "General Summary",
+                "Schedule Finance Summary": "Finance Summary",
+                "Algemene Samenvatting": "Algemene Samenvatting",
+                "Financieel Samenvatting": "Financieel Samenvatting",
+                "General Summary": "General Summary",
+                "Financial Summary": "Finance Summary",
+            }
 
-        summary_label_map = {
-            "Bijlage Algemene Samenvatting": "Algemene Samenvatting",
-            "Bijlage Financieel Samenvatting": "Financieel Samenvatting",
-            "General Annex Summary": "General Summary",
-            "Schedule Finance Summary": "Finance Summary",
-            "Algemene Samenvatting": "Algemene Samenvatting",
-            "Financieel Samenvatting": "Financieel Samenvatting",
-            "General Summary": "General Summary",
-            "Financial Summary": "Finance Summary",
-        }
+            preferred_overview_order = list(summary_label_map.keys())
 
-        preferred_overview_order = list(summary_label_map.keys())
+            summaries = {
+                k: entities.get(k)
+                for k in preferred_overview_order
+                if not _is_empty_value(entities.get(k))
+            }
 
-        summaries = {
-            k: entities.get(k)
-            for k in preferred_overview_order
-            if not _is_empty_value(entities.get(k))
-        }
+            summary_items = _ordered_items(summaries, preferred_overview_order)
 
-        summary_items = _ordered_items(summaries, preferred_overview_order)
-        if not summary_items:
-            st.info("No contract summaries detected.")
-        else:
-            with st.expander("View contract summaries", expanded=False):
-                for field, text in summary_items:
-                    if not _is_empty_value(text):
-                        st.markdown(f"**{summary_label_map.get(field, field)}**")
-                        if isinstance(text, (dict, list)):
-                            st.json(text)
-                        else:
-                            st.write(text)
-                        st.markdown("---")
-        st.markdown("</div>", unsafe_allow_html=True)
-
-        st.markdown('<div class="review-card">', unsafe_allow_html=True)
-        section_header(2, "Requested changes from the email", "Detected amendment instructions from the source email.")
-        requested_changes = get_section_dict(bundle, "requested_changes")
-        if not requested_changes:
-            requested_changes = {k: v for k, v in entities.items() if "gewijzigd" in k.lower() or "changed" in k.lower()}
-
-        change_label_map = {
-            "Bijlage Diensten Gewijzigd": "Diensten Gewijzigd",
-            "Bijlage Financieel Pricing Gewijzigd": "Financieel Pricing Gewijzigd",
-            "Bijlage Financieel Implementatie Gewijzigd": "Financieel Implementatie Gewijzigd",
-            "Bijlage Financieel Facturering Gewijzigd": "Financieel Facturering Gewijzigd",
-            "Bijlage Financieel Indexatie Gewijzigd": "Financieel Indexatie Gewijzigd",
-            "Bijlage Governance & Communicatie Gewijzigd": "Governance & Communicatie Gewijzigd",
-
-            "Schedule Services Changed": "Services Changed",
-            "Schedule Finance Pricing Changed": "Finance Pricing Changed",
-            "Schedule Finance Implementation Changed": "Finance Implementation Changed",
-            "Schedule Finance Billing Changed": "Finance Billing Changed",
-            "Schedule Finance Indexation Changed": "Finance Indexation Changed",
-            "Schedule Governance & Communication Changed": "Governance & Communication Changed",
-        }
-
-        preferred_change_order = list(change_label_map.keys()) + [
-            "Gewijzigde Bijlagen",
-        ]
-
-        
-        change_items = _ordered_items(requested_changes, preferred_change_order)
-        if not change_items:
-            st.info("No requested changes detected in the email.")
-        else:
-            with st.expander("View Email-Requested Contract Changes", expanded=False):
-                for field, text in change_items:
-                    if not _is_empty_value(text):
-                        st.markdown(f"**{change_label_map.get(field, field)}**")
-                        if isinstance(text, (dict, list)):
-                            st.json(text)
-                        else:
-                            st.write(text)
-                        st.markdown("---")
-        st.markdown("</div>", unsafe_allow_html=True)
-
-        st.markdown('<div class="review-card">', unsafe_allow_html=True)
-        section_header(3, "Ask a question about the documents", "Ask targeted questions using the uploaded contract and email.")
-        q = st.text_input("Your question", placeholder="E.g., Did they ask about extending the contract term?")
-
-        if st.button("Ask"):
-            if not q.strip():
-                st.warning("Please enter a question.")
+            if not summary_items:
+                st.info("No contract summaries detected.")
             else:
-                chunks = (st.session_state.bundle or {}).get("chunks", [])
-                out = call_local_chat(question=q, chunks=chunks)
+                with st.expander("View contract summaries", expanded=False):
+                    for field, text in summary_items:
+                        if not _is_empty_value(text):
+                            st.markdown(f"**{summary_label_map.get(field, field)}**")
+                            if isinstance(text, (dict, list)):
+                                st.json(text)
+                            else:
+                                st.write(text)
+                            st.markdown("---")
 
-                if out.get("status") == "success":
-                    st.markdown("**Answer**")
-                    st.write(out.get("answer", ""))
+        with st.container(border=True):
+            section_header(2, "Requested changes from the email", "Detected amendment instructions from the source email.")
 
-                    citations = out.get("citations", [])
-                    if citations:
-                        st.markdown("**Sources**")
-                        for c in citations:
-                            st.write(f"- {c.get('filename')} ({c.get('doc_type')})")
+            requested_changes = get_section_dict(bundle, "requested_changes")
+            if not requested_changes:
+                requested_changes = {
+                    k: v
+                    for k, v in entities.items()
+                    if "gewijzigd" in k.lower() or "changed" in k.lower()
+                }
+
+            change_label_map = {
+                "Bijlage Diensten Gewijzigd": "Diensten Gewijzigd",
+                "Bijlage Financieel Pricing Gewijzigd": "Financieel Pricing Gewijzigd",
+                "Bijlage Financieel Implementatie Gewijzigd": "Financieel Implementatie Gewijzigd",
+                "Bijlage Financieel Facturering Gewijzigd": "Financieel Facturering Gewijzigd",
+                "Bijlage Financieel Indexatie Gewijzigd": "Financieel Indexatie Gewijzigd",
+                "Bijlage Governance & Communicatie Gewijzigd": "Governance & Communicatie Gewijzigd",
+                "Schedule Services Changed": "Services Changed",
+                "Schedule Finance Pricing Changed": "Finance Pricing Changed",
+                "Schedule Finance Implementation Changed": "Finance Implementation Changed",
+                "Schedule Finance Billing Changed": "Finance Billing Changed",
+                "Schedule Finance Indexation Changed": "Finance Indexation Changed",
+                "Schedule Governance & Communication Changed": "Governance & Communication Changed",
+            }
+
+            preferred_change_order = list(change_label_map.keys()) + ["Gewijzigde Bijlagen"]
+            change_items = _ordered_items(requested_changes, preferred_change_order)
+
+            if not change_items:
+                st.info("No requested changes detected in the email.")
+            else:
+                with st.expander("View requested email changes", expanded=False):
+                    for field, text in change_items:
+                        if not _is_empty_value(text):
+                            st.markdown(f"**{change_label_map.get(field, field)}**")
+                            if isinstance(text, (dict, list)):
+                                st.json(text)
+                            else:
+                                st.write(text)
+                            st.markdown("---")
+
+        with st.container(border=True):
+            section_header(3, "Ask a question about the documents", "Ask targeted questions using the uploaded contract and email.")
+
+            q = st.text_input("Your question", placeholder="E.g., Did they ask about extending the contract term?")
+
+            if st.button("Ask"):
+                if not q.strip():
+                    st.warning("Please enter a question.")
                 else:
-                    st.warning(out.get("message", "Chat failed."))
+                    chunks = (st.session_state.bundle or {}).get("chunks", [])
+                    out = call_local_chat(question=q, chunks=chunks)
 
-        st.markdown("</div>", unsafe_allow_html=True)
+                    if out.get("status") == "success":
+                        st.markdown("**Answer**")
+                        st.write(out.get("answer", ""))
 
-        st.markdown('<div class="review-card">', unsafe_allow_html=True)
-        section_header(4, "Validate template placeholders", "Confirm values or edit them before generating the amendment.")
-        st.caption("Confirm values or edit them below before generating the amendment.")
+                        citations = out.get("citations", [])
+                        if citations:
+                            st.markdown("**Sources**")
+                            for c in citations:
+                                st.write(f"- {c.get('filename')} ({c.get('doc_type')})")
+                    else:
+                        st.warning(out.get("message", "Chat failed."))
 
-        confirm = st.radio(
-            "Are these extracted values correct for the amendment template?",
-            ["Yes – everything is correct", "No – review and edit"],
-            index=1,
-        )
+        with st.container(border=True):
+            section_header(4, "Validate template placeholders", "Confirm values or edit them before generating the amendment.")
 
-        summaries_for_exclusion = summaries if isinstance(summaries, dict) else {}
-        requested_for_exclusion = requested_changes if isinstance(requested_changes, dict) else {}
-        excluded_keys = set(summaries_for_exclusion.keys()) | set(requested_for_exclusion.keys())
+            confirm = st.radio(
+                "Are these extracted values correct for the amendment template?",
+                ["Yes - everything is correct", "No - review and edit"],
+                index=1,
+            )
 
-        core_entities = {
-            k: v
-            for k, v in entities.items()
-            if k not in excluded_keys
-            and k not in HIDDEN_KEYS
-            and not k.startswith("_")
-            and not _is_empty_value(v)
-            and not _is_annex_text_key(k)
-        }
+            summaries_for_exclusion = summaries if isinstance(summaries, dict) else {}
+            requested_for_exclusion = requested_changes if isinstance(requested_changes, dict) else {}
+            excluded_keys = set(summaries_for_exclusion.keys()) | set(requested_for_exclusion.keys())
 
-        with st.expander("Advanced table view of editable fields", expanded=False):
-            df_all = pd.DataFrame([(k, v) for k, v in core_entities.items()], columns=["Field", "Value"])
-            df_edit = st.data_editor(df_all, use_container_width=True, key="core_table_editor")
+            core_entities = {
+                k: v
+                for k, v in entities.items()
+                if k not in excluded_keys
+                and k not in HIDDEN_KEYS
+                and not k.startswith("_")
+                and not _is_empty_value(v)
+                and not _is_annex_text_key(k)
+            }
 
-            edited_core = {}
-            for _, row in df_edit.iterrows():
-                field = row["Field"]
-                if field in core_entities:
-                    edited_core[field] = row["Value"]
+            with st.expander("Advanced table view of editable fields", expanded=False):
+                df_all = pd.DataFrame([(k, v) for k, v in core_entities.items()], columns=["Field", "Value"])
+                df_edit = st.data_editor(df_all, use_container_width=True, key="core_table_editor")
 
-            merged = dict(entities)
-            merged.update(edited_core)
-            st.session_state.edited = merged
-            entities = merged
+                edited_core = {}
+                for _, row in df_edit.iterrows():
+                    field = row["Field"]
+                    if field in core_entities:
+                        edited_core[field] = row["Value"]
 
-        if confirm.strip().startswith("No"):
-            section_header(5, "Edit selected fields", "Update only the fields that need correction.")
-            all_fields = list(core_entities.keys())
-            selected = st.multiselect("Select fields", options=all_fields, default=[])
+                merged = dict(entities)
+                merged.update(edited_core)
+                st.session_state.edited = merged
+                entities = merged
 
-            if selected:
-                with st.form("edit_form"):
-                    updates = {}
-                    for field in selected:
-                        updates[field] = st.text_input(field, str(entities.get(field, "")))
-                    if st.form_submit_button("Apply"):
-                        for k, v in updates.items():
-                            st.session_state.edited[k] = v
-                        st.success("Updated.")
-                        entities = st.session_state.edited
-        st.markdown("</div>", unsafe_allow_html=True)
+            if confirm.strip().startswith("No"):
+                section_header(5, "Edit selected fields", "Update only the fields that need correction.")
+                all_fields = list(core_entities.keys())
+                selected = st.multiselect("Select fields", options=all_fields, default=[])
 
-        st.markdown('<div class="review-card">', unsafe_allow_html=True)
-        section_header(6, "Generate and review amendment", "Create the final Word and PDF amendment documents.")
-        colA, colB = st.columns(2)
+                if selected:
+                    with st.form("edit_form"):
+                        updates = {}
+                        for field in selected:
+                            updates[field] = st.text_input(field, str(entities.get(field, "")))
+                        if st.form_submit_button("Apply"):
+                            for k, v in updates.items():
+                                st.session_state.edited[k] = v
+                            st.success("Updated.")
+                            entities = st.session_state.edited
 
-        if colA.button("📄 Generate Amendment"):
-            with st.spinner("Generating amendment via local API..."):
-                out = call_local_finalize(
-                    entities=st.session_state.edited or st.session_state.entities,
-                    lang=st.session_state.lang,
-                    convert_to_pdf=True,
-                )
+        with st.container(border=True):
+            section_header(6, "Generate and review amendment", "Create the final Word and PDF amendment documents.")
 
-                if not isinstance(out, dict) or out.get("status") != "success":
-                    safe_exception(RuntimeError(f"Local finalize failed: {out}"), context="local_finalize")
-                    st.stop()
+            colA, colB = st.columns(2)
 
-                docx_b64 = out.get("docx_base64") or ""
-                pdf_b64 = out.get("pdf_base64") or ""
+            if colA.button("Generate Amendment"):
+                with st.spinner("Generating amendment via local API..."):
+                    out = call_local_finalize(
+                        entities=st.session_state.edited or st.session_state.entities,
+                        lang=st.session_state.lang,
+                        convert_to_pdf=True,
+                    )
 
-                st.session_state.generated_docx = base64.b64decode(docx_b64) if docx_b64 else None
-                st.session_state.generated_pdf = base64.b64decode(pdf_b64) if pdf_b64 else None
+                    if not isinstance(out, dict) or out.get("status") != "success":
+                        safe_exception(RuntimeError(f"Local finalize failed: {out}"), context="local_finalize")
+                        st.stop()
 
-                if st.session_state.generated_pdf:
-                    user_success(UI.PDF_READY)
-                elif st.session_state.generated_docx:
-                    user_warning(UI.DOCX_TO_PDF_FAILED)
+                    docx_b64 = out.get("docx_base64") or ""
+                    pdf_b64 = out.get("pdf_base64") or ""
 
-        if colB.button("↩️ Start over"):
-            reset_flow()
-            st.rerun()
+                    st.session_state.generated_docx = base64.b64decode(docx_b64) if docx_b64 else None
+                    st.session_state.generated_pdf = base64.b64decode(pdf_b64) if pdf_b64 else None
 
-        st.markdown("</div>", unsafe_allow_html=True)
+                    if st.session_state.generated_pdf:
+                        user_success(UI.PDF_READY)
+                    elif st.session_state.generated_docx:
+                        user_warning(UI.DOCX_TO_PDF_FAILED)
+
+            if colB.button("Start over"):
+                reset_flow()
+                st.rerun()
 
     pdf_bytes = st.session_state.get("generated_pdf")
     docx_bytes = st.session_state.get("generated_docx")
@@ -705,7 +724,7 @@ elif menu == "Contract Amendment Generator":
         )
 
         st.download_button(
-            "📥 Download Contract Amendment (PDF)",
+            "Download Contract Amendment (PDF)",
             data=pdf_bytes,
             file_name="contract_amendment.pdf",
             mime="application/pdf",
@@ -713,7 +732,7 @@ elif menu == "Contract Amendment Generator":
 
         if docx_bytes:
             st.download_button(
-                "📥 Download Contract Amendment (Word)",
+                "Download Contract Amendment (Word)",
                 data=docx_bytes,
                 file_name="contract_amendment.docx",
                 mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -722,7 +741,7 @@ elif menu == "Contract Amendment Generator":
     elif docx_bytes:
         user_info("PDF preview not available. Word file is ready for download.")
         st.download_button(
-            "📥 Download Contract Amendment (Word)",
+            "Download Contract Amendment (Word)",
             data=docx_bytes,
             file_name="contract_amendment.docx",
             mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
