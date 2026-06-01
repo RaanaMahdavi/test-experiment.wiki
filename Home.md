@@ -1,82 +1,84 @@
-Yes, professionally you should **not use emoji** for orange numbers. Build the orange numbers yourself with CSS. That gives you clean, consistent, management-quality UI.
+Add the number emojis back consistently in the section titles.
 
-You add one CSS class, then use HTML where you currently use `st.subheader()`.
-
-**1. Add this CSS inside your `<style>` block**
-
-```css
-.section-heading {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 30px 0 14px 0;
-}
-
-.section-number {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    background: #FF6600;
-    color: #FFFFFF;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 16px;
-    font-weight: 800;
-    box-shadow: 0 3px 8px rgba(255, 102, 0, 0.25);
-}
-
-.section-heading-text {
-    font-size: 24px;
-    font-weight: 750;
-    color: #111827;
-}
-```
-
-**2. Replace this**
+Change this:
 
 ```python
 st.subheader("Contract overview & Summary")
 ```
 
-**with this**
+to:
 
 ```python
-st.markdown(
-    """
-    <div class="section-heading">
-        <span class="section-number">1</span>
-        <span class="section-heading-text">Contract overview & Summary</span>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
+st.subheader("1️⃣ Contract overview & Summary")
 ```
 
-**3. Use the same pattern for the next sections**
+Change this:
 
 ```python
-st.markdown(
-    """
-    <div class="section-heading">
-        <span class="section-number">2</span>
-        <span class="section-heading-text">Requested changes from the email</span>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
+st.subheader("Requested changes from the email")
 ```
+
+to:
 
 ```python
-st.markdown(
-    """
-    <div class="section-heading">
-        <span class="section-number">3</span>
-        <span class="section-heading-text">Ask a question about the documents</span>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
+st.subheader("2️⃣ Requested changes from the email")
 ```
 
-That will look much more polished than emoji and you can control the exact orange color.
+Change this:
+
+```python
+st.subheader("💬 Ask a question about the documents")
+```
+
+to:
+
+```python
+st.subheader("3️⃣ Ask a question about the documents")
+```
+
+Change this:
+
+```python
+st.subheader("Validate Template Placeholders")
+```
+
+to:
+
+```python
+st.subheader("4️⃣ Validate Template Placeholders")
+```
+
+Change this:
+
+```python
+st.subheader("Edit selected fields")
+```
+
+to:
+
+```python
+st.subheader("5️⃣ Edit selected fields")
+```
+
+Change this:
+
+```python
+st.subheader("3️⃣ Generate and review amendment")
+```
+
+to:
+
+```python
+st.subheader("6️⃣ Generate and review amendment")
+```
+
+So all review-page sections become consistently numbered:
+
+```text
+1️⃣ Contract overview & Summary
+2️⃣ Requested changes from the email
+3️⃣ Ask a question about the documents
+4️⃣ Validate Template Placeholders
+5️⃣ Edit selected fields
+6️⃣ Generate and review amendment
+```
