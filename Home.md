@@ -1,68 +1,78 @@
-The blank page is probably **not caused by the signer-fill functions**. It is usually caused by a **leftover page break in the Word template** plus your renderer adding/removing content before it.
+Yes. The more efficient fix is **do not add the extra page break unless you actually insert an annex** and avoid deleting all page breaks globally.
 
-In your code, the suspicious part is here:
+Your blank page is likely from this line in `_insert_annexes_from_data()`:
 
 ```python
 if annex_number == 1:
     _insert_page_break(doc)
 ```
 
-inside `_insert_annexes_from_data()`.
+That always adds a page break before the first annex. If your template already has a break before signatures, this can create an empty page.
 
-If your template already has a page break before the signatures, and your generated content also adds a page break or leaves empty paragraphs, Word can produce one empty page before the signature page.
+### Best efficient change
 
-### What to do
-
-Add a cleanup function that removes duplicate empty page-break paragraphs before saving.
-
-Add this function before `render_amendment_template()`:
+Change this in the EN path:
 
 ```python
-def _remove_empty_page_break_paragraphs(doc: Document) -> None:
-    """
-    Removes paragraphs that contain only a page break and no visible text.
-    This helps prevent accidental blank pages before signatures.
-    """
-    for p in list(doc.paragraphs):
-        text = (p.text or "").strip()
+if annex_number == 1:
+    _insert_page_break(doc)
 
-        has_page_break = any(
-            br.get(qn("w:type")) == "page"
-            for run in p.runs
-            for br in run._element.xpath(".//w:br")
-        )
-
-        if has_page_break and not text:
-            _delete_paragraph(p)
-```
-
-Then in `render_amendment_template()`, change this:
-
-```python
-_insert_annexes_from_data(doc, data)
-
-doc.save(str(output_path))
+_insert_annex_block(doc, annex_number, title, clean_body.strip())
 ```
 
 to this:
 
 ```python
-_insert_annexes_from_data(doc, data)
+if annex_number > 1:
+    _insert_page_break(doc)
 
-_remove_empty_page_break_paragraphs(doc)
-
-doc.save(str(output_path))
+_insert_annex_block(doc, annex_number, title, clean_body.strip())
 ```
 
-### Why this works
+And in the NL path, change this:
 
-A page break in Word can live inside an otherwise empty paragraph. Visually, that can create a blank page. This cleanup removes only paragraphs that contain:
+```python
+if annex_number == 1:
+    _insert_page_break(doc)
 
-```text
-page break only
-no visible text
+clean_body = _clean_annex_body(value)
+
+_insert_annex_block(
 ```
 
-So it should not delete real contract text.
+to this:
 
-If the blank page still remains after this, then the cause is likely a **section break** in the `.docx` template itself, not the Python renderer. In that case, open the template and check the page before signatures for an extra Page Break / Section Break.
+```python
+if annex_number > 1:
+    _insert_page_break(doc)
+
+clean_body = _clean_annex_body(value)
+
+_insert_annex_block(
+```
+
+### Why
+
+Your `_insert_annex_block()` already does this:
+
+```python
+if annex_number > 1:
+    _insert_page_break(document)
+```
+
+So the page break before the first annex is extra. Removing it is cleaner than adding a cleanup function.
+
+### Important
+
+Because `_insert_annex_block()` already inserts page breaks between annexes, you can also remove the outer page-break logic entirely.
+
+Even cleaner:
+
+In `_insert_annexes_from_data()`, delete both blocks:
+
+```python
+if annex_number == 1:
+    _insert_page_break(doc)
+```
+
+Then let `_insert_annex_block()` handle only annex 2, 3, etc.
