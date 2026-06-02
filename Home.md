@@ -302,3 +302,84 @@ stages:
         - script: |
             andromeda version
             helm template procurement-web-app helm/charts/procurement-web-app --values helm/values/andromedadev/procurement-web-app.yaml | andromeda app deploy procurement-web-app -f -
+
+
+
+
+adding secretUsing Azure Portal:
+
+In Azure Portal, navigate to your Key Vault
+Go to Access policies in the left menu
+Click + Create
+In the Permissions tab:
+Secret permissions: Select Get and List
+Leave Key and Certificate permissions empty (unless needed)
+Click Next
+In the Principal tab:
+Search for your Service Principal by name (from Step 1)
+Select it from the results
+Click Next, skip Application (optional)
+Click Review + create and then Create
+Least Privilege: Only grant Get and List permissions for secrets. Avoid granting Set, Delete, or Purge permissions to read-only service accounts.
+
+Step 4: Create SecretStore in Andromeda
+
+Now create the SecretStore resource using the Andromeda CLI.
+
+
+andromeda secretstore create azure-kv --type azure \
+  --azure-tenant-id "fed95e69-8d73-43fe-affb-a7d85ede36fb" \
+  --azure-vault-url "https://YOUR_VAULT_NAME.vault.azure.net/" \
+  --azure-client-id "YOUR_CLIENT_ID" \
+  --azure-client-secret "YOUR_CLIENT_SECRET" \
+  --workspace my-workspace --env prd
+Replace the following:
+
+--azure-tenant-id - NN tenant ID (use the value shown above)
+--azure-vault-url - Your Key Vault URI
+--azure-client-id - Application (client) ID from Step 2
+--azure-client-secret - Client secret value from Step 2
+--workspace - Your Andromeda workspace name
+--env - Your environment (dev, tst, acc, prd)
+Environment Note: You can either use the --env flag with each command, or set a default environment with andromeda config set-env <env>. If you've already set a default environment, you can omit the --env flag from commands.
+
+Step 5: Verify the Setup
+
+Check that your SecretStore is ready:
+
+
+andromeda secretstore list --workspace my-workspace --env prd
+You should see your azure-kv store with a Ready status.
+
+If the status is NotReady, check the logs:
+
+
+kubectl get secretstore azure-kv -n YOUR_NAMESPACE -o yaml
+Testing Secret Synchronization[¶](https://zelda.nn-group.com/docs/container-platform/andromeda/cli-reference/secrets/#testing-secret-synchronization_1)
+
+Once your SecretStore is ready, test it by creating an ExternalSecret:
+
+
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: test-secret
+  namespace: YOUR_NAMESPACE
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    name: azure-kv
+    kind: SecretStore
+  target:
+    name: test-secret
+    creationPolicy: Owner
+  data:
+  - secretKey: db-password
+    remoteRef:
+      key: database-password    # Name of secret in Azure Key Vault
+Apply and verify:
+
+
+kubectl apply -f test-secret.yaml
+kubectl get externalsecret test-secret -n YOUR_NAMESPACE
+kubectl get secret test-secret -n YOUR_NAMESPACE
