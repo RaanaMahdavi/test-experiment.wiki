@@ -1,30 +1,214 @@
-<head></head><h3 id="azure-key-vault" style="font-style: normal; font-variant-caps: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration-line: none; text-decoration-thickness: auto; text-decoration-style: solid; box-sizing: inherit; font-size: calc(1.2 * var(--md-typeset-font-size)); font-weight: 700; letter-spacing: -0.01em; line-height: 1.167; margin-top: 1.6em; margin-right: auto; margin-left: auto; color: rgb(16, 16, 16); font-family: &quot;NN Nitti Grotesk Heading&quot;; position: relative; max-width: 980px; padding-left: 2rem; padding-right: 2rem; margin-bottom: 1rem !important; scroll-margin-top: 200px !important;">🔷 Azure Key Vault<a class="headerlink" href="https://zelda.nn-group.com/docs/container-platform/andromeda/cli-reference/secrets/#azure-key-vault" title="Permanent link" style="box-sizing: inherit; color: var(--md-default-fg-color--lighter); position: absolute; display: inline-block; left: -48px; top: 11.5px; transform: translateY(-50%); z-index: 999; background-color: rgb(240, 240, 240); background-image: url(&quot;data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221em%22%20height%3D%221em%22%20fill%3D%22none%22%20viewBox%3D%220%200%2024%2024%22%20color%3D%22%231a1a1a%22%3E%3Cpath%20fill%3D%22currentColor%22%20d%3D%22M21.343%202.58c-1.434-1.437-3.942-1.44-5.38%200l-2.628%202.627a3.77%203.77%200%200%200-.99%201.783c-.647.157-1.259.465-1.744.95l-2.627%202.627a3.76%203.76%200%200%200-.98%201.754%203.77%203.77%200%200%200-1.754.98L2.613%2015.93a3.81%203.81%200%200%200%200%205.382%203.8%203.8%200%200%200%202.69%201.112%203.8%203.8%200%200%200%202.69-1.112l2.628-2.628a3.77%203.77%200%200%200%20.984-1.754c.64-.163%201.25-.48%201.75-.98l2.627-2.628a3.77%203.77%200%200%200%20.984-1.754c.64-.163%201.25-.48%201.75-.98l2.627-2.627a3.78%203.78%200%200%200%201.115-2.69%203.78%203.78%200%200%200-1.114-2.69Zm-8.051%205.246c.749%200%201.454.292%201.983.821.53.53.821%201.235.821%201.984%200%20.021-.005.042-.006.063a2.8%202.8%200%200%201-2.048-.814%202.8%202.8%200%200%201-.814-2.048c.021%200%20.042-.006.064-.006M7.93%2013.188c.72%200%201.437.274%201.984.82.53.53.822%201.234.822%201.984%200%20.022-.006.042-.007.064a2.8%202.8%200%200%201-2.048-.814%202.8%202.8%200%200%201-.814-2.048c.021%200%20.042-.006.063-.006m-.643%207.415a2.81%202.81%200%200%201-3.967%200%202.81%202.81%200%200%201%200-3.967l2.627-2.627a2.8%202.8%200%200%201%20.927-.615%203.78%203.78%200%200%200%201.1%202.555%203.78%203.78%200%200%200%202.555%201.1%202.8%202.8%200%200%201-.615.927l-2.627%202.628Zm5.361-5.36a2.8%202.8%200%200%201-.926.614%203.77%203.77%200%200%200-1.1-2.555%203.78%203.78%200%200%200-2.556-1.1%202.8%202.8%200%200%201%20.615-.928l2.627-2.627a2.8%202.8%200%200%201%20.927-.614%203.78%203.78%200%200%200%201.1%202.554%203.78%203.78%200%200%200%202.555%201.1c-.14.343-.345.658-.615.927zm7.989-7.99L18.009%209.88a2.8%202.8%200%200%201-.926.615%203.77%203.77%200%200%200-1.1-2.555c-.688-.688-1.622-1.037-2.566-1.067.136-.35.343-.678.625-.96l2.628-2.627a2.8%202.8%200%200%201%201.983-.822c.75%200%201.454.292%201.984.822s.82%201.235.82%201.984-.29%201.453-.82%201.983%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E&quot;); background-position: center center; background-size: 16px auto; background-repeat: no-repeat; width: 32px; height: 32px; border-radius: 100%; word-break: break-word; transition: none; opacity: 0; font-size: 0px; margin-left: 0.5rem; text-decoration: none !important; outline: medium !important; border: medium !important;">¶</a></h3><div class="language-bash highlight" data-lang="bash" style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration-line: none; text-decoration-thickness: auto; text-decoration-style: solid; box-sizing: inherit; position: relative; max-width: 980px; margin-left: auto; margin-right: auto; padding-left: 2rem; padding-right: 2rem;"><pre style="box-sizing: inherit; font-feature-settings: &quot;kern&quot;; font-family: var(--md-code-font-family); margin-bottom: 1em; margin-top: 1em; color: var(--md-code-fg-color); direction: ltr; font-variant-ligatures: none; transition: background-color 125ms; display: flow-root; line-height: 1.4; position: relative;"><div style="box-sizing: inherit;"><button class="MuiButtonBase-root-1273 MuiIconButton-root-1487 md-clipboard md-icon" tabindex="0" type="button" aria-label="Copy to clipboard" title="Copied to clipboard" style="box-sizing: inherit; background: rgba(0, 0, 0, 0); border: 0px; font-family: inherit; font-size: inherit; margin: 0px; padding: 0px; border-radius: 0.1rem; color: rgb(240, 240, 240); cursor: pointer; height: 1.5em; outline: medium; outline-offset: 0.1rem; transition: color 0.25s; width: 1.5em; z-index: 1; position: absolute; right: 0.5rem; top: 0.5rem; left: auto !important;"><span class="MuiIconButton-label-1494" style="box-sizing: inherit;"><svg class="MuiSvgIcon-root" focusable="false" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"></path></svg></span></button></div><span style="box-sizing: inherit;"></span><code style="box-sizing: inherit; font-feature-settings: &quot;kern&quot;; font-family: var(--md-code-font-family); color: var(--md-code-fg-color); direction: ltr; font-variant-ligatures: none; transition: color 125ms, background-color 125ms; background-color: var(--md-code-bg-color); border-radius: 4px; -webkit-box-decoration-break: slice; font-size: 0.85em; padding: 16px; word-break: normal; box-shadow: none; display: block; margin: 0px; outline: medium; overflow: auto; scrollbar-width: thin; touch-action: auto;">andromeda<span class="w" style="box-sizing: inherit;"> </span>secretstore<span class="w" style="box-sizing: inherit;"> </span>create<span class="w" style="box-sizing: inherit;"> </span>azure-kv<span class="w" style="box-sizing: inherit;"> </span>--type<span class="w" style="box-sizing: inherit;"> </span>azure<span class="w" style="box-sizing: inherit;"> </span><span class="se" style="box-sizing: inherit; color: var(--md-code-hl-special-color);">\</span>
-<span class="w" style="box-sizing: inherit;">  </span>--azure-tenant-id<span class="w" style="box-sizing: inherit;"> </span><span class="s2" style="box-sizing: inherit; color: var(--md-code-hl-string-color);">"tenant-id"</span><span class="w" style="box-sizing: inherit;"> </span><span class="se" style="box-sizing: inherit; color: var(--md-code-hl-special-color);">\</span>
-<span class="w" style="box-sizing: inherit;">  </span>--azure-vault-url<span class="w" style="box-sizing: inherit;"> </span><span class="s2" style="box-sizing: inherit; color: var(--md-code-hl-string-color);">"https://my-vault.vault.azure.net/"</span><span class="w" style="box-sizing: inherit;"> </span><span class="se" style="box-sizing: inherit; color: var(--md-code-hl-special-color);">\</span>
-<span class="w" style="box-sizing: inherit;">  </span>--azure-client-id<span class="w" style="box-sizing: inherit;"> </span><span class="s2" style="box-sizing: inherit; color: var(--md-code-hl-string-color);">"client-id"</span><span class="w" style="box-sizing: inherit;"> </span><span class="se" style="box-sizing: inherit; color: var(--md-code-hl-special-color);">\</span>
-<span class="w" style="box-sizing: inherit;">  </span>--azure-client-secret<span class="w" style="box-sizing: inherit;"> </span><span class="s2" style="box-sizing: inherit; color: var(--md-code-hl-string-color);">"client-secret"</span><span class="w" style="box-sizing: inherit;"> </span><span class="se" style="box-sizing: inherit; color: var(--md-code-hl-special-color);">\</span>
-<span class="w" style="box-sizing: inherit;">  </span>--workspace<span class="w" style="box-sizing: inherit;"> </span>my-workspace<span class="w" style="box-sizing: inherit;"> </span>--env<span class="w" style="box-sizing: inherit;"> </span>prd
-</code></pre></div><p style="caret-color: rgb(0, 0, 0); color: rgb(0, 0, 0); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration-line: none; text-decoration-thickness: auto; text-decoration-style: solid; box-sizing: inherit; max-width: 980px; margin-left: auto; margin-right: auto; padding-left: 2rem; padding-right: 2rem;"><strong style="box-sizing: inherit;">Required flags:</strong></p>
-Flag | Description | Example
--- | -- | --
---azure-tenant-id | Azure AD tenant ID | 12345678-1234-...
---azure-vault-url | Key Vault URL | https://my-vault.vault.azure.net/
---azure-client-id | Service principal client ID | 87654321-4321-...
---azure-client-secret | Service principal client secret | your-secret-value
+Yes, **the order matters a bit**.
 
-<blockquote style="caret-color: rgb(0, 0, 0); color: var(--md-default-fg-color--light); font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration-line: none; text-decoration-thickness: auto; text-decoration-style: solid; box-sizing: inherit; margin: 1.5em auto 1em; border-left: .2rem solid var(--md-default-fg-color--lighter); padding-left: 2rem; max-width: 980px; padding-right: 2rem;"><p></p><br class="Apple-interchange-newline"></blockquote><br class="Apple-interchange-newline">🔷 Azure Key Vault[¶](https://zelda.nn-group.com/docs/container-platform/andromeda/cli-reference/secrets/#azure-key-vault)
+Your old secret will stay in place **as long as you create the new SSO secret with a different name**.
+So do **not** reuse this old name:
 
+```yaml
+procurement-web-app-storage-secret
+```
 
-andromeda secretstore create azure-kv --type azure \
-  --azure-tenant-id "tenant-id" \
-  --azure-vault-url "https://my-vault.vault.azure.net/" \
-  --azure-client-id "client-id" \
-  --azure-client-secret "client-secret" \
-  --workspace my-workspace --env prd
-Required flags:
+Use a new name:
 
-Flag	Description	Example
---azure-tenant-id	Azure AD tenant ID	12345678-1234-...
---azure-vault-url	Key Vault URL	https://my-vault.vault.azure.net/
---azure-client-id	Service principal client ID	87654321-4321-...
---azure-client-secret	Service principal client secret	your-secret-value
+```yaml
+streamlit-auth-secrets
+```
+
+Then Kubernetes will keep both secrets.
+
+---
+
+## Step 1 — Create a new YAML file locally
+
+Create a new file, for example:
+
+```text
+streamlit-auth-secret.yaml
+```
+
+Put this inside:
+
+```yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: streamlit-auth-secrets
+  namespace: procurement-app
+type: Opaque
+stringData:
+  secrets.toml: |
+    auth = { redirect_uri = "https://procurement-web-app-procurement-app.andromeda-d.andromeda-d-k8s.nn-cloud.net/oauth2callback", cookie_secret = "YOUR_LONG_COOKIE_SECRET", client_id = "YOUR_SSO_CLIENT_ID", client_secret = "YOUR_SSO_CLIENT_SECRET", server_metadata_url = "https://login.microsoftonline.com/YOUR_TENANT_ID/v2.0/.well-known/openid-configuration" }
+```
+
+Replace:
+
+```text
+YOUR_LONG_COOKIE_SECRET
+YOUR_SSO_CLIENT_ID
+YOUR_SSO_CLIENT_SECRET
+YOUR_TENANT_ID
+```
+
+This one-line TOML format is okay because it is valid TOML.
+
+---
+
+## Step 2 — Apply only this new secret
+
+Run:
+
+```bash
+kubectl apply -f streamlit-auth-secret.yaml
+```
+
+This will create/update only:
+
+```text
+streamlit-auth-secrets
+```
+
+It will **not touch** your old storage secret, because the name is different.
+
+You can verify:
+
+```bash
+kubectl get secret -n procurement-app
+```
+
+You should see both:
+
+```text
+procurement-web-app-storage-secret
+streamlit-auth-secrets
+```
+
+---
+
+## Step 3 — Update Helm values to mount the new secret
+
+In your file:
+
+```text
+helm/values/andromedadev/procurement-web-app.yaml
+```
+
+replace:
+
+```yaml
+volumes: []
+volumeMounts: []
+```
+
+with:
+
+```yaml
+volumes:
+  - name: streamlit-auth-secrets
+    secret:
+      secretName: streamlit-auth-secrets
+
+volumeMounts:
+  - name: streamlit-auth-secrets
+    mountPath: /app/.streamlit/secrets.toml
+    subPath: secrets.toml
+    readOnly: true
+```
+
+Your chart already has `volumes` and `volumeMounts` placeholders, so this is the correct place to add the mount. 
+
+Important: `/app` must be the folder where Streamlit runs from. If your Dockerfile uses another working directory, the mount path must be adjusted.
+
+---
+
+## Step 4 — Update `requirements.txt`
+
+Add:
+
+```txt
+Authlib>=1.3.2
+```
+
+Also make sure Streamlit is new enough:
+
+```txt
+streamlit>=1.42.0
+```
+
+---
+
+## Step 5 — Update `app.py`
+
+In your `app.py`, you already have:
+
+```python
+st.set_page_config(page_title="Procurement Web App", layout="wide", initial_sidebar_state="expanded")
+```
+
+Add this **immediately after it**:
+
+```python
+# ============================================================
+# SSO LOGIN
+# ============================================================
+if not st.user.is_logged_in:
+    st.title("Procurement Web App")
+    st.write("Please log in with your NN account to continue.")
+    st.button("Log in with Microsoft", on_click=st.login)
+    st.stop()
+
+logged_in_user = (
+    st.user.get("email")
+    or st.user.get("preferred_username")
+    or st.user.get("name")
+)
+```
+
+Your current app already loads app/storage/Seldon secrets from `STORAGE_SECRETS`, so keep that as it is. The new SSO secret is separate. 
+
+Then in your sidebar section, add for example:
+
+```python
+st.sidebar.markdown("<div class='sidebar-title'>User</div>", unsafe_allow_html=True)
+st.sidebar.write(f"Logged in as: {logged_in_user}")
+st.sidebar.button("Log out", on_click=st.logout)
+```
+
+---
+
+## Step 6 — Commit and deploy normally
+
+Commit these changes:
+
+```text
+streamlit-auth-secret.yaml    # optional, but be careful: this contains secrets
+helm/values/andromedadev/procurement-web-app.yaml
+app.py
+requirements.txt
+```
+
+Important: **do not commit `streamlit-auth-secret.yaml` if it contains real secrets** unless your company process allows that. Usually secrets should not go to Git.
+
+Then run your normal deployment pipeline. Your pipeline already deploys the Helm chart through:
+
+```bash
+helm template procurement-web-app helm/charts/procurement-web-app --values helm/values/andromedadev/procurement-web-app.yaml | andromeda app deploy procurement-web-app -f -
+```
+
+so after the Helm values update, the pod should mount the secret automatically during deployment. 
+
+---
+
+## Correct order summary
+
+Do it in this order:
+
+```text
+1. Create new Kubernetes secret YAML: streamlit-auth-secret.yaml
+2. kubectl apply -f streamlit-auth-secret.yaml
+3. Update Helm values to mount streamlit-auth-secrets
+4. Update app.py with st.login()
+5. Update requirements.txt
+6. Rebuild/redeploy the app
+7. Test the URL
+```
+
+The old secret stays in place because you are creating a new secret with a new name.
