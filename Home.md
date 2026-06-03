@@ -1,60 +1,56 @@
-Yes — then use **Base64 all-in-one**. This keeps **one Key Vault secret**, but avoids the Azure Portal multiline problem.
+Yes — forget the multiline and base64 approach.
 
-## Step 1: Create the TOML file locally
+Use **one-line valid TOML** instead. This should work because it still creates the same `auth` object that Streamlit needs.
 
-Create a file called:
+Paste this as the **single Key Vault secret value**:
 
-```text
-streamlit-secrets.toml
+```toml
+auth = { redirect_uri = "https://procurement-web-app-procurement-app.andromeda-d.andromeda-d-k8s.nn-cloud.net/oauth2callback", cookie_secret = "YOUR_LONG_COOKIE_SECRET", client_id = "YOUR_SSO_CLIENT_ID", client_secret = "YOUR_SSO_CLIENT_SECRET", server_metadata_url = "https://login.microsoftonline.com/YOUR_TENANT_ID/v2.0/.well-known/openid-configuration" }
 ```
 
-Put this inside:
+This is valid TOML in one line.
+
+So instead of this multiline version:
 
 ```toml
 [auth]
-redirect_uri = "https://procurement-web-app-procurement-app.andromeda-d.andromeda-d-k8s.nn-cloud.net/oauth2callback"
-cookie_secret = "your-long-random-cookie-secret"
-client_id = "your-sso-client-id"
-client_secret = "your-sso-client-secret"
-server_metadata_url = "https://login.microsoftonline.com/your-tenant-id/v2.0/.well-known/openid-configuration"
+redirect_uri = "..."
+cookie_secret = "..."
 ```
 
-## Step 2: Convert it to Base64 locally
+you use the inline-table version:
 
-On Mac/Linux:
-
-```bash
-base64 -i streamlit-secrets.toml
+```toml
+auth = { redirect_uri = "...", cookie_secret = "...", client_id = "...", client_secret = "...", server_metadata_url = "..." }
 ```
 
-If the output is split over multiple lines, use:
+Both represent the same structure:
 
-```bash
-base64 -i streamlit-secrets.toml | tr -d '\n'
+```python
+auth.redirect_uri
+auth.cookie_secret
+auth.client_id
+auth.client_secret
+auth.server_metadata_url
 ```
 
-Copy the final long one-line output.
+## In Key Vault
 
-Do **not** use an online Base64 website for this because it contains secrets.
-
----
-
-## Step 3: Store that one-line value in Key Vault
-
-In Azure Portal, create/update one secret:
+Create one secret:
 
 ```text
-Name: streamlit-secrets-toml-b64
-Value: <paste the long base64 string>
+streamlit-secrets-toml
 ```
 
-Now it is okay that Azure Portal saves it as one line.
+Secret value:
 
----
+```toml
+auth = { redirect_uri = "https://procurement-web-app-procurement-app.andromeda-d.andromeda-d-k8s.nn-cloud.net/oauth2callback", cookie_secret = "YOUR_LONG_COOKIE_SECRET", client_id = "YOUR_SSO_CLIENT_ID", client_secret = "YOUR_SSO_CLIENT_SECRET", server_metadata_url = "https://login.microsoftonline.com/YOUR_TENANT_ID/v2.0/.well-known/openid-configuration" }
+```
 
-## Step 4: Decode it in ExternalSecret
+## ExternalSecret
 
-Use this ExternalSecret:
+Then use the simple ExternalSecret, no decoding:
 
 ```yaml
 apiVersion: external-secrets.io/v1
@@ -70,29 +66,13 @@ spec:
   target:
     name: streamlit-auth-secrets
     creationPolicy: Owner
-    template:
-      engineVersion: v2
-      data:
-        secrets.toml: |
-          {{ .streamlit_secrets_toml_b64 | b64dec }}
   data:
-    - secretKey: streamlit_secrets_toml_b64
+    - secretKey: secrets.toml
       remoteRef:
-        key: streamlit-secrets-toml-b64
+        key: streamlit-secrets-toml
 ```
 
-This means:
-
-```text
-Key Vault one-line Base64 secret
-→ ExternalSecret decodes it
-→ Kubernetes secret contains real multiline secrets.toml
-→ Streamlit can read it
-```
-
----
-
-## Step 5: Mount it as before
+## Mount it
 
 In your Helm values:
 
@@ -109,4 +89,14 @@ volumeMounts:
     readOnly: true
 ```
 
-So yes: **you can keep all values in one Key Vault secret**, but store it as **Base64** and decode it with ExternalSecret.
+So the answer is: **yes, you can keep everything in one Key Vault secret and paste it as one line**, but use this format:
+
+```toml
+auth = { ... }
+```
+
+not:
+
+```toml
+[auth] redirect_uri = ...
+```
