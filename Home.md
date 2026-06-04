@@ -1,1 +1,1 @@
-https://procurement-web-app-procurement-app.andromeda-d.andromeda-d-k8s.nn-cloud.net/saml/metadata
+"SAML_IDP_ENTITY_ID": "https://sts.windows.net/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx/"
