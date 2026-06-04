@@ -1,3 +1,7 @@
+
+the web uri is
+https://procurement-web-app-procurement-app.andromeda-d.andromeda-d-k8s.nn-cloud.net
+
 import os
 import json
 import uuid
