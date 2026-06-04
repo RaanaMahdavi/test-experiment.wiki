@@ -1,1 +1,1 @@
-/Users/QX12MD/Desktop the name is P-prc-app-sso-saml.cer
+cat /Users/QX12MD/Desktop/P-prc-app-sso-saml.cer | grep -v "CERTIFICATE" | tr -d '\n' | pbcopy
