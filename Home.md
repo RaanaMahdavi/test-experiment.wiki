@@ -1,1 +1,1 @@
-cat ~/Desktop/certificate.cer | grep -v "CERTIFICATE" | tr -d '\n'
+/Users/QX12MD/Desktop the name is P-prc-app-sso-saml.cer
