@@ -1,59 +1,15 @@
-Yes — you should update the **same secret**:
-
-```text
-procurement-web-app-storage-secret
-```
-
-Because your app already reads from this secret through:
-
-```python
-os.environ.get("STORAGE_SECRETS")
-```
-
-So you do **not** need a new secret name.
-
-Since your YAML already has:
-
-```yaml
-metadata:
-  name: procurement-web-app-storage-secret
-  namespace: procurement-app
-```
-
-you can simply apply it. Kubernetes will **update the existing secret**.
-
-Run:
-
-```bash
-kubectl apply -f /Users/QX12MD/Desktop/sso-auth-secrets.yaml
-```
-
-Then check it updated:
-
-```bash
-kubectl get secret procurement-web-app-storage-secret -n procurement-app
-```
-
-Then restart the app:
-
-```bash
-kubectl rollout restart deployment procurement-web-app -n procurement-app
-```
-
-If that deployment name is wrong, first run:
-
-```bash
-kubectl get deployments -n procurement-app
-```
-
-Then restart the correct deployment name.
-
-So the answer is:
-
-```text
-Use the same secret name: procurement-web-app-storage-secret
-Apply the YAML
-Restart the deployment
-```
-
-But before applying, make sure `SAML_IDP_CERT` is not empty.
+(base) QX12MD@MPCE-MBP-CL9QNQGH7G Desktop % kubectl get secrets -n procurement-app        
+NAME                                                TYPE                                  DATA   AGE
+argo-workflows-namespace-rw.service-account-token   kubernetes.io/service-account-token   3      23d
+crossplane-provider-helm.service-account-token      kubernetes.io/service-account-token   3      114d
+k8s-regcred                                         kubernetes.io/dockerconfigjson        1      110d
+procurement-web-app-storage-secret                  Opaque                                1      106d
+streamlit-auth-secrets                              Opaque                                1      23h
+(base) QX12MD@MPCE-MBP-CL9QNQGH7G Desktop % kubectl apply -f sso-auth-secrets.yaml 
+secret/procurement-web-app-storage-secret configured
+(base) QX12MD@MPCE-MBP-CL9QNQGH7G Desktop % kubectl get secret procurement-web-app-storage-secret -n procurement-app
+NAME                                 TYPE     DATA   AGE
+procurement-web-app-storage-secret   Opaque   1      106d
+(base) QX12MD@MPCE-MBP-CL9QNQGH7G Desktop % kubectl rollout restart deployment procurement-web-app -n procurement-app
+deployment.apps/procurement-web-app restarted
+(base) QX12MD@MPCE-MBP-CL9QNQGH7G Desktop % 
