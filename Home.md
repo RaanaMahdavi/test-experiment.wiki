@@ -1,1 +1,1 @@
-cat /Users/QX12MD/Desktop/P-prc-app-sso-saml.cer | grep -v "CERTIFICATE" | tr -d '\n' | pbcopy
+cat /Users/QX12MD/Desktop/P-prc-app-sso-saml.cer | grep -v "CERTIFICATE" | tr -d '\n\r' | pbcopy
