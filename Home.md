@@ -1979,3 +1979,874 @@ Incorrect, Zsofia new subcategory | 1,416,593
 Grand Total | 98,675,052
 
 </pre>
+
+
+procurement taxonomy:
+NNGT
+Category
+level_1_code
+level_1_title
+level_2_code
+level_2_title
+level_3_code
+level_3_title
+Description
+NAICS code
+NAICS description
+Supply Chain Emission Factors with Margins (based on unit: kg CO2e/2022 USD, purchaser price)
+Reference USEEIO Code
+Remarks
+Unnamed: 8
+Legend
+In scope
+Partially out of scope
+Out of scope
+101.1
+10 HR Services/101.1 Temp. staffing
+10
+HR Services
+101
+External hires
+101.1
+Temp. staffing
+External staff supplied by temporary employment agencies (“temp agencies”). Workers are employed by the agency and provided to NN on a short-term, flexible basis. Typically used for administrative, operational or general support tasks. Paid per hour and working fully under NN’s supervision.
+101.2
+10 HR Services/101.2 Secondment IT
+10
+HR Services
+101
+External hires
+101.2
+Secondment IT
+External IT professionals supplied by IT contracting or IT staffing firms. Workers remain employed by the contractor and deliver specialized IT expertise (e.g., developers, engineers, architects, analysts). Paid per hour and working under NN’s supervision. Part of the complementary IT workforce. (Complementary workforce IT).
+101.3
+10 HR Services/101.3 Secondment non IT
+10
+HR Services
+101
+External hires
+101.3
+Secondment non IT
+External non‑IT professionals supplied by contracting or staffing firms. Workers remain employed by the contractor and provide specialized expertise in non‑IT fields (e.g., finance, legal, HR, risk, project management). Paid per hour and working under NN’s supervision. Part of the complementary non‑IT workforce. (Complementary workforce non-IT).
+701.1
+70 Consultancy Services/701.1 Strategy & management
+70
+Consultancy Services
+701
+Strategy & management
+701.1
+Strategy & management
+Consultancy covers the hiring of consultancy firms that give advice on business related subjects. Advisory services to support corporate strategy, business planning, operating model design and overall organizational direction. Consultancy firms are always contracted via workorders that describe the expected outcomes/deliverables of the assignment.
+702.1
+70 Consultancy Services/702.1 Governance risk & compliance
+70
+Consultancy Services
+702
+Governance risk & compliance
+702.1
+Governance risk & compliance
+Consultancy covers the hiring of consultancy firms that give advice on business related subjects. Advisory services to design, implement and improve governance frameworks, risk management and regulatory compliance. Consultancy firms are always contracted via workorders that describe the expected outcomes/deliverables of the assignment.
+703.1
+70 Consultancy Services/703.1 Finance & actuarial
+70
+Consultancy Services
+703
+Finance & actuarial
+703.1
+Finance & actuarial
+Consultancy covers the hiring of consultancy firms that give advice on business related subjects. Advisory services related to financial management, actuarial analysis, financial transformation and regulatory financial reporting. Consultancy firms are always contracted via workorders that describe the expected outcomes/deliverables of the assignment.
+704.1
+70 Consultancy Services/704.1 Operations & process optimization
+70
+Consultancy Services
+704
+Operations & process optimization
+704.1
+Operations & process optimization
+Consultancy covers the hiring of consultancy firms that give advice on business related subjects. Advisory services to improve operational efficiency, process performance and organisational productivity. Consultancy firms are always contracted via workorders that describe the expected outcomes/deliverables of the assignment.
+705.1
+70 Consultancy Services/705.1 Digital transformation & IT
+70
+Consultancy Services
+705
+Digital transformation & IT
+705.1
+Digital transformation & IT
+Consultancy covers the hiring of consultancy firms that give advice on business related subjects. Advisory services to support digital transformation, IT strategy, technology architecture and implementation planning. Consultancy firms are always contracted via workorders that describe the expected outcomes/deliverables of the assignment.
+706.1
+70 Consultancy Services/706.1 Expansion strategy & M&A
+70
+Consultancy Services
+706
+Expansion strategy & M&A
+706.1
+Expansion strategy & M&A
+Consultancy covers the hiring of consultancy firms that give advice on business related subjects. Advisory services, market analysis and due dilligence to support mergers, acquisitions, divestments and related stratgeic transaction activities. Consultancy firms are always contracted via workorders that describe the expected outcomes/deliverables of the assignment.
+707.1
+70 Consultancy Services/707.1 ESG & Sustainability
+70
+Consultancy Services
+707
+ESG & Sustainability
+707.1
+ESG & Sustainability
+Consultancy covers the hiring of consultancy firms that give advice on business related subjects. Advisory services to support environmental, social and governance strategy, compliance and sustainability initiatives. Consultancy firms are always contracted via workorders that describe the expected outcomes/deliverables of the assignment.
+708.1
+70 Consultancy Services/708.1 People & organisation
+70
+Consultancy Services
+708
+People & organisation
+708.1
+People & organisation
+Consultancy covers the hiring of consultancy firms that give advice on business related subjects. Advisory services to improve organisational structure, workforce strategy, talent management and change effectiveness. Consultancy firms are always contracted via workorders that describe the expected outcomes/deliverables of the assignment.
+801.1
+80 Legal Services/801.1 Legal Advisory Services
+80
+Legal Services
+801
+Legal Advisory Services
+801.1
+Legal Advisory Services
+Legal Services covers the hiring of consultancy firms that give advice on legal related subjects. Consultancy firms are always contracted via workorders that describe the expected outcomes/deliverables of the assignment.
+802.1
+80 Legal Services/802.1 Litigation & settlements
+80
+Legal Services
+802
+Litigation & settlements
+802.1
+Litigation & settlements
+Legal Services covers the hiring of consultancy firms that give advice on legal related subjects. External legal costs of commencing or defending a court case, arbitration and other ADR. Consultancy firms are always contracted via workorders that describe the expected outcomes/deliverables of the assignment.
+803.1
+80 Legal Services/803.1 Bodily Injury Claims
+80
+Legal Services
+803
+Bodily Injury Claims
+803.1
+Bodily Injury Claims
+Legal Services covers the hiring of consultancy firms that give advice on legal related subjects. External legal costs concerning bodily Injury claims handling. Consultancy firms are always contracted via workorders that describe the expected outcomes/deliverables of the assignment.
+804.1
+80 Legal Services/804.1 Legal Services Expansion strategy & M&A
+80
+Legal Services
+804
+Legal Services Expansion strategy & M&A
+804.1
+Legal Services Expansion strategy & M&A
+Legal Services covers the hiring of consultancy firms that give advice on legal related subjects. External legal advice related to the buying and selling of companies, businesses, brands and joint ventures, including competition law (merger control). Consultancy firms are always contracted via workorders that describe the expected outcomes/deliverables of the assignment.
+901.1
+90 Audit & Assurance Services/901.1 Statutory Audit Services
+90
+Audit & Assurance Services
+901
+Statutory Audit Services
+901.1
+Statutory Audit Services
+Financial auditor of NN Group. Independent audit services required by law or regulation to provide assurance on statutory financial statements and reporting.
+902.1
+90 Audit & Assurance Services/902.1 Non-statutory Audit & Assurance services
+90
+Audit & Assurance Services
+902
+Non-statutory Audit & Assurance services
+902.1
+Non-statutory Audit & Assurance services
+Independent internal and external audit and assurance services that are not legally required, performed to access internal controls, risks, compliance and specific business processes or subject matters. Firms are always contracted via workorders that describe the expected outcomes/deliverables of the assignment.
+102.1
+10 HR Services/102.1 Compensation & benefits
+10
+HR Services
+102
+Compensation & benefits
+102.1
+Compensation & benefits
+Services and arrangements related to employee compensation, benefits and international mobility. It includes external support for employee benefits administration, expatriate and impatriate settlement services, social insurance handling, health‑related benefits and event‑related employee well‑being activities. Services typically support HR operations in managing financial and non‑financial reward programs, mobility packages and company‑wide employee benefit processes
+103.1
+10 HR Services/103.1 Lease & commuting
+10
+HR Services
+103
+Mobility
+103.1
+Lease & commuting
+Travel between ones home and work Costs of long term car lease provided as a benefit for NN employees for daily commute to work.
+103.2
+10 HR Services/103.2 Travel
+10
+HR Services
+103
+Mobility
+103.2
+Travel
+Business trips (hotels, flights, train). To be used for travelling by air, train, taxi, public transportation during a business trip. Short term car hire for business trips shall be also boooked under this code. Costs of railway or bus abonnements provided as a benfit for employees for commuting to work. Bicycle lease or purchase plans shall be also included herein.
+104.1
+10 HR Services/104.1 Training & development
+10
+HR Services
+104
+Training & development
+104.1
+Training & development
+All kinds of courses, training, workshops (standard and/or customized) where learning is the main goal and that are available for all NN Group employees. Leadership, talent & development, career coaching
+105.1
+10 HR Services/105.1 Talent Acquisition
+10
+HR Services
+105
+Talent Acquisition
+105.1
+Talent Acquisition
+Recruitment search & executive search, pre-employment screening & assessments, labour marketing
+106.1
+10 HR Services/106.1 Health & Safety
+10
+HR Services
+106
+Health & Safety
+106.1
+Health & Safety
+Disease prevention & control, reintegration, wellbeing at work
+107.1
+10 HR Services/107.1 International mobility
+10
+HR Services
+107
+International mobility
+107.1
+International mobility
+International mobility services (like move, tax consultancy, immigration services)
+199.1
+19 HR Services/199.1 Other
+19
+HR Services
+199
+Other
+199.1
+Other
+HR services that fall within the HR Services domain but do not match one of the defined subcategories. It includes miscellaneous business support services, general professional expertise, and external service activities that provide operational, administrative or specialist support relevant to NN Group but do not fit into consultancy, staffing, training, HR or compensation categories. This category captures residual professional service spend not elsewhere classified.
+201.1
+20 Business services/201.1 Acceptance & underwriting
+20
+Business services
+201
+Acceptance & underwriting
+201.1
+Acceptance & underwriting
+Services related to insurance acceptance, underwriting and policy closing activities. It includes external expertise that supports the assessment of risks, evaluation of customer information, pricing decisions, and the preparation or finalization of insurance policies. Providers contribute to the operational execution of risk selection and product acceptance processes.
+202.1
+20 Business services/202.1 Claims & expertise
+20
+Business services
+202
+Claims & expertise
+202.1
+Claims & expertise
+Services used to assess, manage and process insurance claims. It includes claim investigation, loss assessment, documentation review, settlement handling, and specialist support in processing customer claims. Providers deliver expertise that supports end‑to‑end claims‑handling workflows and ensures accurate evaluation of insured events.
+203.1
+20 Business services/203.1 Reinsurance
+20
+Business services
+203
+Reinsurance
+203.1
+Reinsurance
+External reinsurance‑related services that support the transfer, sharing or management of risk between NN Group and reinsurance partners. It includes reinsurance placement, contract administration, reinsurance data exchange, portfolio monitoring and technical support to facilitate structured risk distribution and capital protection.
+204.1
+20 Business services/204.1 Call Center Services
+20
+Business services
+204
+Call Center Services
+204.1
+Call Center Services
+External customer‑support services delivered through call‑center or service‑desk providers. It includes inbound and outbound customer contact, telephone and digital enquiry handling, multi‑channel service desk activities, customer information support and handling of service or policy‑related questions.
+205.1
+20 Business services/205.1 Memberships
+20
+Business services
+205
+Memberships
+205.1
+Memberships
+Participation fees and membership contributions paid to external organizations, associations or professional bodies. It includes memberships that provide industry insights, benchmarking data, regulatory updates, collaboration platforms or professional networks
+Is it also used for subscriptions to business magazines?
+205.2
+20 Business services/205.2 Gemeentes
+20
+Business services
+205
+Memberships
+205.2
+Gemeentes
+Leges
+206.1
+20 Business services/206.1 Quality control & risk
+20
+Business services
+206
+Quality control & risk
+206.1
+Quality control & risk
+Services related to the implementation, monitoring and assessment of quality, compliance and risk‑related processes. It includes external expertise in service quality evaluations, internal control assessments, operational risk analysis, validation activities and improvement of quality frameworks within business operations.
+299.1
+29 Business services/299.1 Other
+29
+Business services
+299
+Other
+299.1
+Other
+Business‑service‑related spend that does not fall into one of the defined Business Services subcategories. It includes miscellaneous operational support services, administrative business activities, general service delivery and external expertise that contributes to running core and supporting business processes but is not directly classified under underwriting, claims, reinsurance, customer contact, memberships, market analysis or risk.
+301.1
+30 Financial services/301.1 Fund management & AM
+30
+Financial services
+301
+Fund management & AM
+301.1
+Fund management & AM
+Investment management and asset‑management services provided by external financial institutions. It includes portfolio management, investment operations, mandate execution, administrative investment support and specialized advisory linked to financial markets. Providers deliver investment solutions, analysis and operational handling needed to manage funds or investment portfolios
+302.1
+30 Financial services/302.1 Custodial & depository services
+30
+Financial services
+302
+Custodial & depository services
+302.1
+Custodial & depository services
+Custodial, depository and safekeeping services for financial instruments such as equities, bonds, derivatives and other traded assets. It includes asset safekeeping, settlement administration, corporate actions processing, record‑keeping and the secure handling of financial securities. Providers ensure proper registration, protection and operational processing of held financial assets.
+303.1
+30 Financial services/303.1 Clearing & settlement services
+30
+Financial services
+303
+Clearing & settlement services
+303.1
+Clearing & settlement services
+Clearing, settlement and transaction‑processing services for financial payments and securities. It includes SEPA payments, domestic and instant payments, reconciliation services, payment routing, payment file processing and clearinghouse operations that enable secure and accurate financial transaction flows across networks and institutions.
+304.1
+30 Financial services/304.1 Banking services
+30
+Financial services
+304
+Banking services
+304.1
+Banking services
+Services related to banking activities such as Business loans, Checking accounts, Savings accounts, Debit and credit cards, Merchant services (credit card processing, reconciliation and reporting, check collection), Cash management (payroll services, deposit services, etc.).
+305.1
+30 Financial services/305.1 Accounting and administrative services
+30
+Financial services
+305
+Accounting and administrative services
+305.1
+Accounting and administrative services
+External accounting and administrative support services, including financial bookkeeping, account preparation, reporting support, administrative transaction processing, payroll‑related accounting tasks, and outsourced finance operations. Providers deliver recurring or specialized administrative finance services that support internal financial processes.
+306.1
+30 Financial services/306.1 Market data
+30
+Financial services
+306
+Market data
+306.1
+Market data
+Financial market data services that supply real‑time, delayed or historical data for investment, trading and risk‑management activities. It includes market‑pricing feeds, analytics tools, reference data, benchmark data, research datasets and information platforms delivered by global data providers. These services enable investment decision‑making, portfolio monitoring and market analysis.
+399.1
+39 Financial services/399.1 Other
+39
+Financial services
+399
+Other
+399.1
+Other
+Financial‑service‑related spend that does not fit within the defined subcategories of Fund Management, Custodial Services, Clearing, Banking, Accounting or Market Data. It includes miscellaneous financial support services, specialized financial expertise, administrative finance‑related services and other external financial activities
+401.1
+40 Marketing & communication/401.1 Sales channel & distribution
+40
+Marketing & communication
+401
+Sales channel & distribution
+401.1
+Sales channel & distribution
+Services from intermediaries and distribution partners that support the sales of NN Group’s products through external channels (e.g., agents, brokers, bancassurance, digital channels). It includes online and offline brokers, comparison platforms, affiliates, sales portals, and distribution networks that generate leads, advise customers, or facilitate insurance purchases. These services help connect NN offerings with target audiences through third‑party channels and enable customer acquisition across digital and traditional sales routes. Includes channel strategy, partner enablement, distribution agreements, and sales-support services that drive customer acquisition and retention.
+402.1
+40 Marketing & communication/402.1 Digital marketing agency
+40
+Marketing & communication
+402
+Agencies
+402.1
+Digital marketing agency
+Agency services for the development, execution and optimization of digital marketing strategies across online channels. This includes SEO, social media marketing, paid media strategy and management (e.g. SEA, link building), campaign management, performance optimization, campaign websites (front‑end), and social media campaigns. Excludes the cost of online media placements, which should be classified under Online Media Advertising
+402.2
+40 Marketing & communication/402.2 Branding agencies
+40
+Marketing & communication
+402
+Agencies
+402.2
+Branding agencies
+Strategic and creative agency services focused on brand positioning, brand identity and long‑term brand equity. This includes creative concept development, storytelling, campaign strategy, high‑impact brand campaigns, full‑funnel brand communication and production oversight, such as commercials, campaign photography, animations and other large‑scale creative assets.
+402.3
+40 Marketing & communication/402.3 Creative agency
+40
+Marketing & communication
+402
+Agencies
+402.3
+Creative agency
+Creative services for the development and production of content and campaign assets supporting mid‑ and lower‑funnel marketing activities. This includes visuals, copy and creative assets for performance marketing, conversion‑driven campaigns and product‑ or action‑oriented messaging across owned, paid and earned channels.
+403.1
+40 Marketing & communication/403.1 Marketing platforms & technology
+40
+Marketing & communication
+403
+Marketing platforms & technology
+403.1
+Marketing platforms & technology
+Digital marketing technology platforms used to plan, execute, personalize and measure marketing activities. This includes CRM and email‑marketing tools, CDPs, web‑analytics platforms, tag‑management and consent‑management solutions, DAM systems, marketing automation, A/B testing tools, ad‑serving platforms and customer‑journey measurement solutions.
+404.1
+40 Marketing & communication/404.1 Media Offline
+40
+Marketing & communication
+404
+Media
+404.1
+Media Offline
+Offline advertising media space and related media‑planning and buying services. This includes TV, radio, print, out‑of‑home (OOH), billboards, magazines, newspapers, in‑store and transit media. Covers both media costs and agency fees for planning, negotiation, buying and optimization of offline advertising campaigns.
+404.2
+40 Marketing & communication/404.2 Media online
+40
+Marketing & communication
+404
+Media
+404.2
+Media online
+Digital advertising media spend across online channels, including display, social media, video, search, affiliate and programmatic advertising. This includes the cost of impressions, clicks, views or conversions, as well as media‑planning, negotiation and buying services supporting targeted and performance‑driven digital campaigns.
+Not final (cheking if media agency costs shall be separate to media buying costs)
+405.1
+40 Marketing & communication/405.1 Marketing research
+40
+Marketing & communication
+405
+Market research, intelligence & data
+405.1
+Marketing research
+Market research services providing insight into market dynamics, customer behaviour, brand health and competitive positioning. This includes surveys, panels, segmentation studies, trend analysis, market sizing, competitive research, concept testing and analytics reporting delivered by research agencies or consultants.
+405.2
+40 Marketing & communication/405.2 Customer & User research
+40
+Marketing & communication
+405
+Market research, intelligence & data
+405.2
+Customer & User research
+Research services focused on understanding customer needs, experiences and interactions across the customer journey. This includes customer‑satisfaction surveys, NPS and VoC programs, journey mapping, funnel research, usability testing, qualitative interviews, prototype testing and insights reporting to improve customer experience and product design.
+405.3
+40 Marketing & communication/405.3 Marketing Datasets
+40
+Marketing & communication
+405
+Market research, intelligence & data
+405.3
+Marketing Datasets
+Third‑party datasets and data subscriptions used for marketing, targeting, analytics and insights. This includes consumer and behavioural data, segmentation data, competitive intelligence, market data, performance dashboards and structured datasets supporting modelling, analytics and decision‑making.
+406.1
+40 Marketing & communication/406.1 Gifts and premiums
+40
+Marketing & communication
+406
+Premiums
+406.1
+Gifts and premiums
+Branded gifts, giveaways and promotional items used for marketing, customer engagement or loyalty initiatives. This includes the design, production and supply of branded merchandise, campaign giveaways, event handouts, welcome packages and customer premiums.
+407.1
+40 Marketing & communication/407.1 Donations
+40
+Marketing & communication
+407
+Sponsoring & Donations
+407.1
+Donations
+Financial contributions to social, cultural, community or charitable initiatives that are not linked to commercial sponsorship or marketing return. This includes donations and support for organizations or events aligned with NN Group’s societal values.
+407.2
+40 Marketing & communication/407.2 Sponsoring
+40
+Marketing & communication
+407
+Sponsoring & Donations
+407.2
+Sponsoring
+Sponsorship arrangements where NN Group provides financial or in‑kind support in exchange for brand visibility, partnership rights or audience reach. This includes sponsorship fees, partnership agreements, visibility packages and rights associated with sponsored events, organizations, cultural or sports initiatives.
+408.1
+40 Marketing & communication/408.1 Corporate & Public Relations
+40
+Marketing & communication
+408
+Communication
+408.1
+Corporate & Public Relations
+Corporate communication and PR services supporting internal and external stakeholder communication and reputation management. This includes press relations, corporate storytelling, press releases, speech writing, editorial services, internal communication support, crisis communications and annual‑report‑related services.
+409.1
+40 Marketing & communication/409.1 Venue rental
+40
+Marketing & communication
+409
+Events
+409.1
+Venue rental
+Rental of event venues including all venue‑provided services such as catering, decoration, audiovisual equipment and on‑site support. Covers fully serviced event locations where these elements are included as part of the venue offering.
+409.2
+40 Marketing & communication/409.2 Event services (excl venue)
+40
+Marketing & communication
+409
+Events
+409.2
+Event services (excl venue)
+Event‑related services not provided by the venue. This includes rental of audiovisual equipment, catering services, speakers, facilitators, moderators and entertainment providers supporting the delivery and experience of events.
+409.3
+40 Marketing & communication/409.3 Conferences & Social gathering
+40
+Marketing & communication
+409
+Events
+409.3
+Conferences & Social gathering
+Costs related to team‑building activities or participation fees for conferences or off‑site events. Excludes accommodation and travel costs, which should be classified separately.
+410.1
+41 Marketing & communication/410.1 Print & direct mail
+41
+Marketing & communication
+410
+Print & direct mail
+410.1
+Print & direct mail
+Marketing‑related print production and direct‑mail services. This includes brochures, flyers, posters, point‑of‑sale materials, campaign print assets and physical direct‑mail campaigns. Excludes stationery and service‑related communication.
+411.1
+41 Marketing & communication/411.1 Copy (copywriting)
+41
+Marketing & communication
+411
+Content
+411.1
+Copy (copywriting)
+Professional writing services for marketing, communication and digital channels. This includes campaign copy, websites, landing pages, emails, advertisements, scripts, newsletters, UX microcopy, articles and blogs, as well as editing and proofreading of marketing content.
+411.2
+41 Marketing & communication/411.2 Translation of copy
+41
+Marketing & communication
+411
+Content
+411.2
+Translation of copy
+Translation and localization of marketing and communication content into other languages while preserving tone, brand meaning and local relevance. This includes transcreation, proofreading and adaptation for local markets.
+411.3
+41 Marketing & communication/411.3 Video
+41
+Marketing & communication
+411
+Content
+411.3
+Video
+Video production services covering concept development, scripting, filming, animation, motion graphics, editing, subtitling and versioning. Includes explainers, commercials, social and video ads, webinars, corporate videos, product videos and event recordings.
+411.4
+41 Marketing & communication/411.4 Photography
+41
+Marketing & communication
+411
+Content
+411.4
+Photography
+Professional photography services, including corporate photography, product photography and campaign‑related visual content. It includes on‑site shoots, image editing, retouching and delivery of high‑quality visual materials.
+411.5
+41 Marketing & communication/411.5 Podcast
+41
+Marketing & communication
+411
+Content
+411.5
+Podcast
+The creation and production of audio content such as corporate podcasts, interview‑based audio series, educational audio content and other branded audio formats. It includes recording, editing, sound design, script support and final audio production for distribution.
+411.6
+41 Marketing & communication/411.6 Content management / support
+41
+Marketing & communication
+411
+Content
+411.6
+Content management / support
+External content‑management support for digital channels. It includes maintaining website content, updating digital assets, publishing articles or media, managing content calendars, supporting CMS operations and ensuring timely execution of content workflows across platforms.
+499.1
+49 Marketing & communication/499.1 Other
+49
+Marketing & communication
+499
+other
+499.1
+Other
+Marketing‑ and communication‑related spend not covered by any defined subcategory. It includes diverse professional, creative, operational or communication services that support campaigns, internal communication, brand visibility or marketing operations but do not fit within agency, media, research, events, content or production categories.
+501.1
+50 Facilities & real estate/501.1 Real estate leases & rental and related taxes
+50
+Facilities & real estate
+501
+Real estate leases & rental and related taxes
+501.1
+Real estate leases & rental and related taxes
+The leasing and rental of real estate used by NN Group, including office buildings and operational premises. It includes ongoing lease agreements, rental fees, service charges related to real estate occupation, and landlord‑provided facility services linked to tenancy agreements. Spend typically relates to long‑term or short‑term property use required to support business operations.
+502.1
+50 Facilities & real estate/502.1 Real estate maintenance & Projects
+50
+Facilities & real estate
+502
+Real estate maintenance & Projects
+502.1
+Real estate maintenance & Projects
+Maintenance and advisory services for NN Group’s real estate, including building upkeep, repairs, technical maintenance, preventive maintenance, and corrective interventions for mechanical, electrical, HVAC and structural components. It includes work performed by building maintenance contractors to ensure safe, compliant and operational office environments.
+503.1
+50 Facilities & real estate/503.1 Security
+50
+Facilities & real estate
+503
+Security
+503.1
+Security
+Physical security services for NN Group facilities, including on‑site security measurements, patrol services, access control operations, alarm monitoring, surveillance, emergency response, and incident prevention activities. Services ensure the safety of employees, visitors, assets and properties through professional security personnel and monitoring solutions
+504.1
+50 Facilities & real estate/504.1 Facility management services
+50
+Facilities & real estate
+504
+Facility management services
+504.1
+Facility management services
+Integrated facility management and soft facility services that support day‑to‑day building operations. It includes catering, cleaning, reception, landscaping, pest control, hospitality services, and other workplace support solutions delivered by facility service providers. The focus is on maintaining a clean, safe and service‑oriented working environment.
+Well being, zero waste
+599.1
+59 Facilities & real estate/599.1 Other
+59
+Facilities & real estate
+599
+Other
+599.1
+Other
+Facility‑related goods and services that do not fit within the defined subcategories of the Facilities & Real Estate domain. It includes miscellaneous building services, site‑support activities and operational facility‑related purchases that contribute to the functioning of NN Group’s physical work environments.
+601.1
+60 IT/601.1 IT network
+60
+IT
+601
+IT network
+601.1
+IT network
+Infrastructure equipment and services required to operate wired network environments across NN Group locations. This includes switching, routing, wide‑area and local‑area networking, SD‑WAN components, traffic management, segmentation and connectivity optimisation. Activities include provisioning, lifecycle management, monitoring, performance tuning, high‑availability configuration and incident resolution to ensure stable and secure connectivity across the enterprise. Wireless networking components and services enabling secure mobility for employees and devices. It includes Wi‑Fi access points, wireless controllers, authentication systems, RF‑planning, capacity optimisation and interference management. Typical activities involve deployment, configuration, monitoring, firmware updates, troubleshooting and ensuring reliable wireless coverage in all NN Group facilities. Security technologies controlling and protecting network traffic, including firewalls, intrusion prevention/detection systems, secure remote‑access VPN solutions and network segmentation frameworks. Activities include policy configuration, rule management, threat monitoring, log analysis, vulnerability mitigation, patching and incident response to maintain a secure network perimeter.
+602.1
+60 IT/602.1 Laptop
+60
+IT
+602
+IT workplace
+602.1
+Laptop
+End‑user computing devices enabling employees to perform daily work activities. It includes device procurement, configuration, OS deployment, asset registration, encryption, lifecycle replacements, repairs and hardware support. Services cover imaging, software installation, driver updates, incident handling and secure disposal at end of life.
+602.2
+60 IT/602.2 Mobile phone/SIM card
+60
+IT
+602
+IT workplace
+602.2
+Mobile phone/SIM card
+Corporate mobile devices, SIM cards and subscription services used for voice, data and messaging. Includes procurement, activation, number management, device configuration, security enforcement (e.g. MDM), roaming management, support and replacement of mobile hardware.
+602.3
+60 IT/602.3 Helpdesk
+60
+IT
+602
+IT workplace
+602.3
+Helpdesk
+Frontline IT support services providing assistance with incidents, service requests, troubleshooting, account issues, access problems and device or application errors. This includes first‑line and second‑line support processes, ticket management, knowledge base maintenance and user enablement activities that ensure continuity of daily operations.
+602.4
+60 IT/602.4 Printing
+60
+IT
+602
+IT workplace
+602.4
+Printing
+Printing solutions including multifunctional printers, managed print services, consumables (toner, ink), print management software and secure print solutions. Activities include installation, maintenance, device monitoring, supply replenishment, print fleet optimisation, cost management and secure document handling.
+602.5
+60 IT/602.5 Other equipment
+60
+IT
+602
+IT workplace
+602.5
+Other equipment
+Peripheral and workplace equipment that supports end‑user productivity, such as monitors, docking stations, keyboards, headsets, webcams and ergonomic accessories. It includes procurement, configuration, distribution, lifecycle management, warranty handling and end‑user support.
+603.1
+60 IT/603.1 Security/Compliance
+60
+IT
+603
+IT software
+603.1
+Security/Compliance
+Software solutions that enforce cybersecurity controls, compliance monitoring, vulnerability scanning, endpoint protection, identity and access verification, policy enforcement and audit readiness. Activities include deployment, rule configuration, license management, reporting and continuous monitoring to meet regulatory and security‑policy requirements.
+603.2
+60 IT/603.2 Tooling
+60
+IT
+603
+IT software
+603.2
+Tooling
+Utility, engineering and productivity tools used by technical teams to develop, maintain and monitor the IT landscape. Includes development tooling, scripting tools, automation frameworks, monitoring platforms, testing tools and performance‑analysis software. Services include installation, updates, configuration, integration and license administration.
+603.3
+60 IT/603.3 Business applications
+60
+IT
+603
+IT software
+603.3
+Business applications
+Enterprise applications supporting business processes such as finance, HR, procurement, risk, operations or customer‑facing activities. Includes application modules, configuration, customisations, interfaces, data management, maintenance, upgrades, license renewals and ensuring application availability and performance across NN Group.
+604.1
+60 IT/604.1 AI Foundations
+60
+IT
+604
+IT AI
+604.1
+AI Foundations
+Core capabilities enabling the development and operation of AI solutions. Includes data sourcing, data quality validation, data governance frameworks, AI development infrastructure, model hosting platforms, MLOps tooling, storage and compute environments. Activities include data pipeline management, metadata governance, access control, model versioning and ensuring compliant, reliable data foundations for AI workloads. Data Sources, Quality and Governance, Infrastructure
+604.2
+60 IT/604.2 Machine Learning (ML) Systems
+60
+IT
+604
+IT AI
+604.2
+Machine Learning (ML) Systems
+Machine learning platforms, algorithms and services supporting supervised, unsupervised and reinforcement learning. It includes model design, training, validation, optimisation, deployment and monitoring. Activities cover feature engineering, hyperparameter tuning, experiment tracking, explainability, retraining and performance management. Supervised Learning,Unsupervised Learning, Model Training
+604.3
+60 IT/604.3 Generative AI
+60
+IT
+604
+IT AI
+604.3
+Generative AI
+Technologies enabling generative models such as large language models, image‑generation models, code‑generation tools and other foundation‑model‑based capabilities. Activities include prompt‑engineering, fine‑tuning, safety filtering, model integration, usage monitoring and governance of generative‑AI outputs within business processes. Language Models etc.
+604.4
+60 IT/604.4 AI Applications in Business
+60
+IT
+604
+IT AI
+604.4
+AI Applications in Business
+Domain‑specific AI applications embedded in business operations, such as spend‑analytics engines, intelligent chatbots, document‑processing systems, forecasting models, HR automation tools and financial modelling solutions. Activities include implementation, business configuration, continuous improvement, performance monitoring and integration with existing applications. Spend Analysis, chatbots, finance, HR
+604.5
+60 IT/604.5 Agentic AI (agents)
+60
+IT
+604
+IT AI
+604.5
+Agentic AI (agents)
+Autonomous or semi‑autonomous AI agents capable of executing tasks, orchestrating workflows, interacting with systems, calling tools and making context‑aware decisions based on predefined goals. Activities include agent configuration, guardrails, task orchestration, model integration, monitoring agent behaviours and maintaining safe and compliant operation.
+605.1
+60 IT/605.1 On Prem data center
+60
+IT
+605
+IT Private & Public Cloud Services
+605.1
+On Prem data center
+Privately operated data centre facilities and related infrastructure such as server rooms, racks, cooling, power, networking and security systems. Includes capacity planning, hardware operations, monitoring, backup, recovery procedures, patching and physical asset management supporting NN Group’s on‑premise workloads.
+605.2
+60 IT/605.2 IaaS
+60
+IT
+605
+IT Private & Public Cloud Services
+605.2
+IaaS
+Virtualised compute environments and foundational cloud infrastructure services such as virtual machines (Azure VMs, AWS EC2), virtual networks (VNet, VPC), load balancing, storage volumes and cloud‑based network routing. Activities include provisioning, configuration, scaling, monitoring, patching, security hardening and workload optimisation. Compute: Azure VM’s, AWS EC2 Networking: VNet, VPC
+605.3
+60 IT/605.3 PaaS
+60
+IT
+605
+IT Private & Public Cloud Services
+605.3
+PaaS
+Managed platform services such as cloud databases (Azure SQL, AWS RDS), application hosting (Azure App Services), integration platforms, messaging services and developer platform capabilities. Activities include configuration, performance tuning, connection management, patching, scaling, backup and integration with enterprise systems. PaaS: Databases: Azure SQL, AWS RDS App Hosting: Azure App Services
+605.4
+60 IT/605.4 SaaS (Managed Service)
+60
+IT
+605
+IT Private & Public Cloud Services
+605.4
+SaaS (Managed Service)
+Software‑as‑a‑Service subscriptions and managed cloud services including collaboration platforms, workflow systems and business service platforms. Activities include tenant management, license administration, configuration, security governance, application enablement, updates, integration and service‑availability management. Business Services: Office 365, ServiceNow
+606.1
+60 IT/606.1 IT services
+60
+IT
+606
+IT services
+606.1
+IT services
+Professional IT services delivered through structured work orders, including implementation activities, engineering support, solution configuration, integration work, specialist consulting and operational support. Includes scoping, execution, documentation, acceptance and knowledge transfer.
+606.3
+60 IT/606.3 POC
+60
+IT
+606
+IT services
+606.3
+POC
+Short‑cycle evaluation projects designed to validate feasibility, functionality or business value of new technologies, tools or services. Activities include environment setup, prototype development, testing, measurement of outcomes, documentation and recommendations for production rollout.
+607.1
+60 IT/607.1 Liquidation services
+60
+IT
+607
+Document management services
+607.1
+Liquidation services
+Secure disposal and recycling of IT assets including laptops, servers, storage devices, peripherals and office equipment. Activities include certified data wiping, physical destruction, chain‑of‑custody documentation, environmental‑compliant recycling, asset tracking and reporting.
+607.2
+60 IT/607.2 Postages
+60
+IT
+607
+Document management services
+607.2
+Postages
+Document and mail‑handling services including digital mailroom processing, outbound mail preparation, franking systems, hybrid‑mail solutions and API‑based mail workflows. Activities include scanning, classification, routing, print‑and‑send services, postage optimisation and secure document delivery.
+99.1
+99 Unknown/99.1
+99
+Unknown
+99
+Unknown
+99.1
+This category is used only when a spend item cannot be classified into any defined procurement category due to insufficient, unclear or missing information. It represents unallocated or unidentified spend that requires manual review and recoding. Spend in this category should be minimized by ensuring proper data quality, complete descriptions and accurate supplier or contract information.
+
+
+added subcategory taxonomy to business services:
+
+<head></head>
+207.1 | Business services | Data & Intelligence | Data & Intelligence | Business data and intelligence services that provide company, legal, financial, credit or operational information used to support business decision‑making, risk assessment and compliance processes. It includes company registries, credit reports, due‑diligence data, fraud and risk intelligence, and analytics platforms delivered by specialized data providers. These services enable customer and supplier screening, risk management, regulatory compliance and operational insights across business functions. This category excludes financial market data used for trading or investment purposes and consumer or behavioural datasets primarily used for marketing and targeting.
+-- | -- | -- | -- | --
+
+
+<p class="MsoNormal" style="font-size: 12pt; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration-line: none; text-decoration-thickness: auto; text-decoration-style: solid; caret-color: rgb(33, 33, 33); color: rgb(33, 33, 33); margin: 0cm; font-family: Aptos, sans-serif;"><span style="font-size: 11pt;"> </span></p>
