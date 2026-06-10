@@ -572,7 +572,12 @@ def train_model() -> Dict[str, Any]:
     taxonomy_pdf = load_taxonomy_pdf()
     taxonomy_items, taxonomy_by_code, l2_to_final = build_taxonomy(taxonomy_pdf)
 
-    annotated_pdf = pd.read_excel(ANNOTATED_XLSX_PATH, header=0)
+    annotated_sdf = spark.read.format("excel").option("headerRows", 1).load(ANNOTATED_XLSX_PATH)
+    for field in annotated_sdf.schema.fields:
+        dtype = field.dataType.simpleString().lower()
+        if dtype.startswith("timestamp") or dtype == "date":
+            annotated_sdf = annotated_sdf.withColumn(field.name, F.col(field.name).cast("string"))
+    annotated_pdf = annotated_sdf.toPandas()
     annotated_pdf.columns = [str(c).strip() for c in annotated_pdf.columns]
 
     train_pdf, unresolved_pdf = prepare_training_table(annotated_pdf, taxonomy_by_code, l2_to_final)
@@ -904,17 +909,3 @@ def main(train: bool = True, infer: bool = True):
 
 # Run both training and inference.
 main(train=True, infer=True)
- also these subcategory has been added to the taxonomy can you consider this as well:
-
-<p class="MsoNormal" style="font-size: 12pt; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration-line: none; text-decoration-thickness: auto; text-decoration-style: solid; caret-color: rgb(33, 33, 33); color: rgb(33, 33, 33); margin: 0cm; font-family: Aptos, sans-serif;"><span style="font-size: 11pt;">Sponsoring is not correct. Can you make them uncategorized or something?<br><br></span></p>
-Invoice Number | Supplier Name | Supplier Number | model_predicted_L1_code | model_predicted_L1_title | model_predicted_L2_code | model_predicted _L2_title | model_predicted _L3_code | model_predicted _L3_title | Current category | Current subcategory | Buyer | Model
--- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | --
-INV100578231 | ING Bank N.V. | 3000000921 | 40 | Marketing & communication | 401 | Sales channel & distribution | 401.1 | Sales channel & distribution | 30 Financial services | 304 Banking services | Zsofia | Incorrect, Zsofia new subcategory
-INV100552238 | ING Bank N.V. | 3000000921 | 40 | Marketing & communication | 407 | Sponsoring & Donations | 407.2 | Sponsoring | 30 Financial services | 304 Banking services | Zsofia | Incorrect, Zsofia new subcategory
-INV100576332 | ING Bank N.V. | 3000000921 | 40 | Marketing & communication | 407 | Sponsoring & Donations | 407.2 | Sponsoring | 30 Financial services | 304 Banking services | Zsofia | Incorrect, Zsofia new subcategory
-INV100513553 | ING Bank N.V. | 3000000921 | 40 | Marketing & communication | 407 | Sponsoring & Donations | 407.2 | Sponsoring | 30 Financial services | 304 Banking services | Zsofia | Incorrect, Zsofia new subcategory
-INV100552235 | ING Bank N.V. | 3000000921 | 40 | Marketing & communication | 401 | Sales channel & distribution | 401.1 | Sales channel & distribution | 30 Financial services | 304 Banking services | Zsofia | Incorrect, 301.1 Fund management & AM
-INV100552239 | ING Bank N.V. | 3000000921 | 40 | Marketing & communication | 407 | Sponsoring & Donations | 407.2 | Sponsoring | 30 Financial services | 304 Banking services | Zsofia | Incorrect, 301.1 Fund management & AM
-INV100576333 | ING Bank N.V. | 3000000921 | 40 | Marketing & communication | 407 | Sponsoring & Donations | 407.2 | Sponsoring | 30 Financial services | 304 Banking services | Zsofia | Incorrect, 301.1 Fund management & AM
-INV100576331 | ING Bank N.V. | 3000000921 | 40 | Marketing & communication | 407 | Sponsoring & Donations | 407.2 | Sponsoring | 30 Financial services | 304 Banking services | Zsofia | Incorrect, 301.1 Fund management & AM
-
