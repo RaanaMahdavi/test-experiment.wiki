@@ -1,70 +1,28 @@
-import os
-import pickle
-import tempfile
-import numpy as np
+sdf:pyspark.sql.connect.dataframe.DataFrame
+status:string
+n:long
+test_sdf:pyspark.sql.connect.dataframe.DataFrame
+status:string
+n:long
+1. Disabling MLflow autologging...
+mlflow.openai disable note: No package metadata was found for openai
+OK MLflow autologging disabled
 
-print("1. Disabling MLflow autologging...")
-try:
-    import mlflow
-    mlflow.autolog(disable=True)
-    try:
-        mlflow.sklearn.autolog(disable=True)
-    except Exception as e:
-        print("mlflow.sklearn disable note:", str(e)[:200])
-    try:
-        mlflow.openai.autolog(disable=True)
-    except Exception as e:
-        print("mlflow.openai disable note:", str(e)[:200])
-    print("OK MLflow autologging disabled")
-except Exception as e:
-    print("MLflow not available or disable failed:", str(e)[:300])
+2. Testing direct Python write to /Volumes...
+OK direct pickle write: /Volumes/gfmgroupitdatalabprd/procurement_spend_categorization/spend_volume/model/permission_test_v5/test_pickle.pkl
 
-MODEL_DIR_TEST = "/Volumes/gfmgroupitdatalabprd/procurement_spend_categorization/spend_volume/model/permission_test_v5"
-MODEL_FILE_TEST = f"{MODEL_DIR_TEST}/test_pickle.pkl"
+3. Testing direct Python read from /Volumes...
+OK direct pickle read: {'message': 'permission test', 'array': array([1, 2, 3])}
 
-print("\n2. Testing direct Python write to /Volumes...")
-try:
-    os.makedirs(MODEL_DIR_TEST, exist_ok=True)
-    test_obj = {
-        "message": "permission test",
-        "array": np.array([1, 2, 3]),
-    }
-    with open(MODEL_FILE_TEST, "wb") as f:
-        pickle.dump(test_obj, f)
-    print("OK direct pickle write:", MODEL_FILE_TEST)
-except Exception as e:
-    print("FAILED direct pickle write:")
-    print(type(e).__name__, str(e)[:1000])
+4. Testing Spark write to output-like parquet path...
+OK Spark parquet write: /Volumes/gfmgroupitdatalabprd/procurement_spend_categorization/spend_volume/model/permission_test_v5/test_parquet
 
-print("\n3. Testing direct Python read from /Volumes...")
-try:
-    with open(MODEL_FILE_TEST, "rb") as f:
-        loaded = pickle.load(f)
-    print("OK direct pickle read:", loaded)
-except Exception as e:
-    print("FAILED direct pickle read:")
-    print(type(e).__name__, str(e)[:1000])
+5. Testing Spark read from that parquet path...
+OK Spark parquet read count: 2
 
-print("\n4. Testing Spark write to output-like parquet path...")
-TEST_PARQUET = "/Volumes/gfmgroupitdatalabprd/procurement_spend_categorization/spend_volume/model/permission_test_v5/test_parquet"
-try:
-    test_sdf = spark.createDataFrame(
-        [("ok", 1), ("ok", 2)],
-        ["status", "n"]
-    )
-    test_sdf.write.mode("overwrite").parquet(TEST_PARQUET)
-    print("OK Spark parquet write:", TEST_PARQUET)
-except Exception as e:
-    print("FAILED Spark parquet write:")
-    print(type(e).__name__, str(e)[:1000])
+Table
 
-print("\n5. Testing Spark read from that parquet path...")
-try:
-    sdf = spark.read.parquet(TEST_PARQUET)
-    print("OK Spark parquet read count:", sdf.count())
-    display(sdf)
-except Exception as e:
-    print("FAILED Spark parquet read:")
-    print(type(e).__name__, str(e)[:1000])
 
-print("\nPermission test finished.")
+2 rows
+|
+45.469s runtime
