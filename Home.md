@@ -1,103 +1,3 @@
-TEMPERATURE = 0
-SLEEP_BETWEEN_LLM_CALLS = 0.05
-REST_EVERY_N_LLM_CALLS = 400
-REST_SECONDS = 15
-LLM_CALL_COUNTER = {"n": 0}
-
-AZURE_OPENAI_ENDPOINT = "https://int.api-aws.insim.biz/t/nn.nl/openaiservices/v1.0.0"
-dbutils.widgets.text("azure_openai_key", "")
-AZURE_OPENAI_KEY = dbutils.widgets.get("azure_openai_key")
-
-LLM_MODEL = "gpt-4.1"
-EMB_MODEL = "text-embedding-3-large"
-
-http_client = httpx.Client(verify=PEM_PATH, timeout=120.0)
-aoai = AzureOpenAI(
-    azure_endpoint=AZURE_OPENAI_ENDPOINT,
-    api_key=AZURE_OPENAI_KEY,
-    api_version="2024-06-01",
-    http_client=http_client,
-)
-
-
-# ============================================================
-# 2. GENERAL HELPERS
-# ============================================================
-
-def ensure_dirs() -> None:
-    Path(CACHE_DIR).mkdir(parents=True, exist_ok=True)
-    if MODEL_DIR.startswith("/Volumes/"):
-        os.makedirs(MODEL_DIR, exist_ok=True)
-    try:
-        dbutils.fs.mkdirs(MODEL_DIR)
-        dbutils.fs.mkdirs(os.path.dirname(REVIEW_PATH))
-    except Exception:
-        Path(MODEL_DIR).mkdir(parents=True, exist_ok=True)
-
-
-def path_exists(path: str) -> bool:
-    try:
-        dbutils.fs.ls(path)
-        return True
-    except Exception:
-        return False
-
-
-def fix_mojibake(s: str) -> str:
-    s = "" if s is None else str(s)
-    if "Ã" in s or "â" in s or "Â" in s:
-        try:
-            return s.encode("latin1", errors="ignore").decode("utf-8", errors="ignore")
-        except Exception:
-            return s
-    return s
-
-
-def _to_str(x: Any) -> str:
-    if x is None:
-        return ""
-    try:
-        if pd.isna(x):
-            return ""
-    except Exception:
-        pass
-    return fix_mojibake(str(x)).strip()
-
-
-def normalize_code(x: Any) -> str:
-    s = _to_str(x).replace(",", ".")
-    s = re.sub(r"\s+", "", s)
-    if re.fullmatch(r"\d+\.0+", s):
-        s = s.split(".", 1)[0]
-    return s
-
-
-def normalize_supplier_name(s: Any) -> str:
-    s = _to_str(s).lower()
-    s = re.sub(r"[\(\)\[\]\.,;/\\\-]+", " ", s)
-    s = re.sub(r"\b(bv|b\.v|nv|n\.v|ltd|limited|gmbh|sarl|scrl|cvba)\b", " ", s)
-    return re.sub(r"\s+", " ", s).strip()
-
-
-def clip_text(x: Any, n: int = MAX_FIELD_LEN) -> str:
-    s = _to_str(x)
-    return s if len(s) <= n else s[:n].rstrip() + "..."
-
-
-def normalize_key_expr(col_name: str):
-    return F.trim(F.regexp_replace(F.col(col_name).cast("string"), r"\.0+$", ""))
-
-
-def parse_retry_after_seconds(err_msg: str) -> Optional[int]:
-    m = re.search(r"try again in\s+(\d+)\s+seconds", err_msg, flags=re.I)
-    return int(m.group(1)) if m else None
-
-
-def safe_json_loads(s: str) -> Dict[str, Any]:
-    try:
-        return json.loads(s)
-    except Exception:
-        s2 = re.sub(r"^```json\s*|\s*```$", "", _to_str(s), flags=re.I)
         return json.loads(s2)
 
 
@@ -248,3 +148,102 @@ def canonicalize_code(raw_code: Any, valid_codes: set, l2_to_final: Dict[str, Li
         base = c.split(".", 1)[0]
         if base in l2_to_final and len(l2_to_final[base]) == 1:
             return l2_to_final[base][0]
+    return ""
+
+
+def taxonomy_fields_for_code(code: str, taxonomy_by_code: Dict[str, Dict[str, Any]]) -> Dict[str, str]:
+    it = taxonomy_by_code.get(normalize_code(code), {})
+    return {
+        "ensemble_predicted_L1_code": _to_str(it.get("level_1_code")),
+        "ensemble_predicted_L1_title": _to_str(it.get("level_1_title")),
+        "ensemble_predicted_L2_code": _to_str(it.get("level_2_code")),
+        "ensemble_predicted_L2_title": _to_str(it.get("level_2_title")),
+        "ensemble_predicted_L3_code": _to_str(it.get("level_3_code")),
+        "ensemble_predicted_L3_title": _to_str(it.get("level_3_title")),
+        "ensemble_predicted_description": _to_str(it.get("description")),
+    }
+
+
+# ============================================================
+# 5. DATA LOAD AND ENRICHMENT
+# ============================================================
+
+def read_annotated_pdf() -> pd.DataFrame:
+    """
+    Prefer pandas for annotated.xlsx because it avoids Unity Catalog ANY FILE errors
+    that can appear when Spark reads local Excel files through some cluster policies.
+    """
+    try:
+        pdf = pd.read_excel(ANNOTATED_XLSX_PATH, header=0, engine="openpyxl")
+        pdf.columns = [str(c).strip() for c in pdf.columns]
+        print("Annotated read with pandas:", len(pdf), "rows")
+        return pdf
+    except Exception as pandas_err:
+        print("Pandas read failed, trying Spark Excel:", str(pandas_err)[:300])
+        sdf = spark.read.format("excel").option("headerRows", 1).load(ANNOTATED_XLSX_PATH)
+        for field in sdf.schema.fields:
+            dtype = field.dataType.simpleString().lower()
+            if dtype.startswith("timestamp") or dtype == "date":
+                sdf = sdf.withColumn(field.name, F.col(field.name).cast("string"))
+        pdf = sdf.toPandas()
+        pdf.columns = [str(c).strip() for c in pdf.columns]
+        print("Annotated read with Spark:", len(pdf), "rows")
+        return pdf
+
+
+def load_and_prepare_new_spend() -> pd.DataFrame:
+    invoice_df = spark.read.format("excel").option("headerRows", 1).load(INVOICE_PATH)
+    po_df = spark.read.format("excel").option("headerRows", 1).load(PO_PATH)
+    contract_df = spark.read.parquet(CONTRACT_PATH)
+
+    print("invoice rows before filter:", invoice_df.count())
+    invoice_df = invoice_df.filter(F.col("Supplier Number").cast("string").rlike(r"^3000"))
+    print("invoice rows after Supplier Number ^3000 filter:", invoice_df.count())
+    print("po rows:", po_df.count())
+    print("contract rows:", contract_df.count())
+
+    invoice_df = (
+        invoice_df
+        .withColumn("join_po_number", normalize_key_expr("Ordernumber"))
+        .withColumn("join_contract_number", normalize_key_expr("Contract Number"))
+        .withColumn("join_service_contract_number", normalize_key_expr("Service Contract Number"))
+        .withColumn(
+            "record_key",
+            F.sha2(F.concat_ws(
+                "||",
+                F.coalesce(F.col("Supplier Number").cast("string"), F.lit("")),
+                F.coalesce(F.col("Invoice Number").cast("string"), F.lit("")),
+                F.coalesce(F.col("Invoice Date").cast("string"), F.lit("")),
+                F.coalesce(F.col("Invoice Line Product Name").cast("string"), F.lit("")),
+                F.coalesce(F.col("Invoice Line Quantity").cast("string"), F.lit("")),
+                F.coalesce(F.col("Invoice Line Price").cast("string"), F.lit("")),
+                F.coalesce(F.col("Invoice Line Total Excl VAT").cast("string"), F.lit("")),
+                F.coalesce(F.col("Ordernumber").cast("string"), F.lit("")),
+                F.coalesce(F.col("Contract Number").cast("string"), F.lit("")),
+                F.coalesce(F.col("Service Contract Number").cast("string"), F.lit("")),
+            ), 256)
+        )
+    )
+
+    po_df = po_df.withColumn("join_po_number", normalize_key_expr("Ordernumber"))
+    contract_df = contract_df.withColumn("join_contract_number", normalize_key_expr("ContractNumber"))
+
+    po_cols = [
+        "join_po_number",
+        "Order Line Product Name",
+        "Order Reference",
+        "Contract Name",
+    ]
+    contract_cols = [
+        "join_contract_number",
+        "ContractName",
+        "ContractDescription",
+        "ContractType",
+        "ContractKeyWords",
+        "ContractOwner",
+        "ContractCategory1",
+        "ContractCategory2",
+        "ContractCategory3",
+        "CommodityCode",
+        "SpendingPool",
+    ]
